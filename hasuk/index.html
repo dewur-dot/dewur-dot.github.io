@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>우리 하숙집</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="하숙집"><meta name="theme-color" content="#8fdbe6"><title>우리 하숙집</title>
 <meta name="claude:search" content="A cute Korean cozy 3D house game for friends. Each housemate makes a chibi character and moves into a room off one big shared living room. They work cafe, pancake and toy factory mini-games, put cash into a wallet and coin purse, draw capsule furniture, renovate and decorate any room, scribble or write on floors, walls and furniture with a pen that fades after an hour or one that stays, pin memos on the living room board, and see each other move live. Pastel look; a small multiplayer life sim and decorating game.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
 <style>
 :root{color-scheme:light;--pn:#fffaf1;--ink:#5b3f3a;--sub:#86665e;--soft:#ffe9d6;--hot:#d6493c;--sun:#ffd873;--mint:#bfe8d2}
-*{box-sizing:border-box;min-width:0}html,body{height:100%}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}@supports(height:100dvh){html,body{height:100dvh}}
 body{margin:0;background:#8fdbe6;color:var(--ink);font:16px/1.5 "Gowun Dodum",sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none}
 h1,h2,button,b,.n{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400}h1,h2,p{margin:0}
 button{font-size:16px;color:var(--ink);background:var(--soft);border:0;border-radius:99px;min-height:44px;padding:8px 16px;cursor:pointer;touch-action:manipulation}
@@ -829,7 +829,7 @@ let PICK=null;const codeOf=u=>Object.keys(D.codes||{}).find(k=>D.codes[k]?.u==u&
 const whoCode=c=>{const m=D.codes?.[c]?.u;if(typeof m=='string'&&D.players[m])return m;if(D.players[c]&&!Object.values(D.codes||{}).some(x=>x?.u==c))return c;return null};
 const newCode=()=>{for(let i=0;i<500;i++){const c=String(1000+Math.random()*9000|0);if(!D.players[c])return c}return String(Date.now()%9000+1000)};
 /* a newer copy on the server shows a button that reloads past the cache */
-const VER='20261219131800';
+const VER='20261219131930';
 if(FB){let shown=0;const chkV=async()=>{if(shown||document.hidden)return;try{const t=await(await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\w+)'/);if(m&&m[1]!=VER){shown=1;const b=document.createElement('button');b.id='upd';b.textContent='새 버전이 나왔어요! 눌러서 업데이트';b.onclick=()=>location.replace(location.pathname+'?v='+Date.now());document.body.appendChild(b)}}catch{}};setInterval(chkV,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkV()});setTimeout(chkV,15000)}
 function welcome(){lockP=0;pane('하숙집에 온 걸 환영해요',`<p>처음이면 고유번호 4자리를 정하고, 캐릭터를 만들어 이사 와요.</p><button class="go" id="w-new">새로 이사 오기</button><b>계정이 있어요</b><form class="in" id="w-f"><input id="w-c" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="고유번호 4자리" aria-label="고유번호 4자리" autocomplete="off"><button class="go">들어가기</button></form>`);$('pc').hidden=true;lockP=1;go('gach');untag();
  $('w-new').onclick=pickCode;$('w-f').onsubmit=e=>{e.preventDefault();const c=$('w-c').value.trim();if(!/^\d{4}$/.test(c)){toast('숫자 4자리를 적어 주세요');return}const u=whoCode(c);if(!u){toast('그 번호의 캐릭터가 없어요. 다시 확인해 주세요');return}uid=u;keepCode(u);boss=D.rooms.r1?.own==u;liveOn();lockP=0;$('pc').hidden=false;shut();enterHouse();toast(`${S.pl[u].name} 님, 다시 왔군요!`)}}

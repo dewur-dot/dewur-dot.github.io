@@ -1,0 +1,1 @@
+{"name": "우리 하숙집", "short_name": "하숙집", "start_url": "./", "scope": "./", "display": "fullscreen", "orientation": "landscape", "background_color": "#8fdbe6", "theme_color": "#8fdbe6", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}
