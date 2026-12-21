@@ -1128,7 +1128,7 @@ let chT=0;function cheer(){if(!CO||CO.ph!='play'||Date.now()-chT<2500)return;chT
 /* ---- needs: hunger, bladder, bowels, cleanliness. Time keeps moving while you are away */
 const NR={h:100/(4*3600),p:100/(2*3600),o:100/(6*3600),d:100/(8*3600)},NI={h:['🍙','배고픔'],p:['💧','소변'],o:['💩','대변'],d:['🧼','더러움']},NW={};
 let NV=null,nSave=0,nHud=0,nQ=0,WCB=0;
-function needInit(){const m=D.players[uid];if(!m||NV)return;const n=m.need||{},t=num(n.t,Date.now()),el=Math.max(0,(Date.now()-t)/1000);NV={};for(const k in NR)NV[k]=Math.min(95,num(n[k],k=='h'?25:10)+el*NR[k]);if(el>3*3600)setTimeout(()=>toast('오랜만이에요! 화장실 가고, 씻고, 밥도 먹어요'),3000);needSave()}
+function needInit(){const m=D.players[uid];if(!m||NV)return;const n=m.need||{},t=num(n.t,Date.now()),el=Math.max(0,(Date.now()-t)/1000);NV={};for(const k in NR){const v0=num(n[k],k=='h'?25:10),slow=k=='h'||k=='d',cap=slow?65:80;NV[k]=v0>=cap?v0:Math.min(cap,v0+el*NR[k]*(slow?.25:1))}if(el>3*3600)setTimeout(()=>toast('오랜만이에요! 화장실 가고, 씻고, 밥도 먹어요'),3000);needSave()}
 const needSave=()=>{if(!NV||!D.players[uid])return;upd(p=>{p.need={h:Math.round(NV.h),p:Math.round(NV.p),o:Math.round(NV.o),d:Math.round(NV.d),t:Date.now()}})};
 function needAdd(k,v){if(!NV)needInit();if(!NV)return;NV[k]=cl(NV[k]+v,0,100);needHud(1);needSave()}
 const crawl=()=>!!NV&&NV.h>=85;
@@ -1139,8 +1139,9 @@ function needTick(dt){if(!D.players[uid]||!ppl.me?.r)return;if(!NV)needInit();if
 const puddle=()=>kit(k=>{k.c(.5,.5,.01,'#ffe680',0,.005,0).c(.2,.2,.012,'#fff4b0',.15,.008,.1)}),poop=()=>kit(k=>{k.c(.22,.24,.08,'#9a6a48',0,.04,0).c(.16,.19,.08,'#9a6a48',0,.11,0).c(.09,.13,.08,'#9a6a48',0,.18,0).s(.04,'#9a6a48',0,.24,0).s(.025,'#fff',-.06,.13,.17).s(.025,'#fff',.06,.13,.17).s(.012,DK,-.06,.13,.19).s(.012,DK,.06,.13,.19)});
 function accident(k){NV[k]=0;NV.d=Math.min(100,NV.d+40);const a=ppl.me,m=k=='p'?puddle():poop();m.position.set(a.o.position.x,0,a.o.position.z);a.o.parent.add(m);setTimeout(()=>free(m),90000);a.jump=JD;beep(300,.2,'triangle');toast(k=='p'?'앗… 참다가 실수했어요 😳 얼른 씻어요':'으앗… 큰일 났어요 💩 얼른 씻어요');log(k=='p'?'참다가 그만 실수를 했어요 😳':'화장실을 못 가서 큰일이 났어요 💩');needSave()}
 /* crawling when starving, stink lines when dirty: for me and for friends */
-function postPeople(dt){for(const p in ppl){const a=ppl[p],u=a.o.userData;if(!a.o.parent||a.zz)continue;const v=p=='me'?null:pres[p],cr=p=='me'?crawl():!!v?.cr,st=p=='me'?NV&&NV.d>=70:!!v?.st;
-  if(cr&&!a.sit&&!(p=='me'&&WCB)&&!(v?.s)){a.o.rotation.x=1.2;a.o.position.y+=-.32;u.cr=1;const t=time*6;for(const d of[-1,1]){if(u['A'+d])u['A'+d].rotation.x=-2.7+Math.sin(t+d)*.4;if(u['L'+d])u['L'+d].rotation.x=.3+Math.sin(t-d)*.4}}else if(u.cr){u.cr=0;if(!a.sit)a.o.rotation.x=0}
+const CRWB=new T.Box3(),CRWV=new T.Vector3();function postPeople(dt){for(const p in ppl){const a=ppl[p],u=a.o.userData;if(!a.o.parent||a.zz)continue;const v=p=='me'?null:pres[p],cr=p=='me'?crawl():!!v?.cr,st=p=='me'?NV&&NV.d>=70:!!v?.st;
+  if(cr&&!a.sit&&!(p=='me'&&WCB)&&!(v?.s)){a.o.rotation.x=1.2;u.cr=1;const t=time*6;for(const d of[-1,1]){if(u['A'+d])u['A'+d].rotation.x=-2.7+Math.sin(t+d)*.4;if(u['L'+d])u['L'+d].rotation.x=.3+Math.sin(t-d)*.4}
+   /* rest the lowest point of the body on the floor instead of sinking into it */a.o.position.y=0;a.o.updateMatrixWorld(true);CRWB.setFromObject(a.o);const fy=a.o.parent.getWorldPosition(CRWV).y,lift=fy-CRWB.min.y;u.crY=u.crY==null?lift:u.crY+(lift-u.crY)*Math.min(1,dt*10);a.o.position.y=u.crY}else if(u.cr){u.cr=0;u.crY=null;if(!a.sit)a.o.rotation.x=0}
   if(st){if(!u.stk){const g=new T.Group();for(let i=0;i<3;i++){const m=kit(k=>{for(let j=0;j<4;j++)k.s(.035,'#9fd36a',Math.sin(j*1.4)*.05,j*.07,0)});g.add(m)}a.o.add(g);u.stk=g}u.stk.visible=true;u.stk.children.forEach((m,i)=>{const q=(time*.6+i/3)%1;m.position.set(Math.cos(i*2.1)*.35,1.4+q*.7,Math.sin(i*2.1)*.35);m.scale.setScalar(1-q*.6)})}else if(u.stk)u.stk.visible=false}
  if(WCB&&ppl.me){const a=ppl.me;a.x=WCB.x;a.z=WCB.z;if(WCB.sit)seatAt(a,{x:WCB.x,z:WCB.z,y:0,a:WCB.a,s:1,k:'pouf'},dt);else{a.o.position.set(WCB.x,0,WCB.z);a.o.rotation.set(0,WCB.a,0)}}}
 /* the bathroom: toilet, shower, sink */
@@ -1340,7 +1341,7 @@ let PICK=null;const codeOf=u=>Object.keys(D.codes||{}).find(k=>D.codes[k]?.u==u&
 const whoCode=c=>{const m=D.codes?.[c]?.u;if(typeof m=='string'&&D.players[m])return m;if(D.players[c]&&!Object.values(D.codes||{}).some(x=>x?.u==c))return c;return null};
 const newCode=()=>{for(let i=0;i<500;i++){const c=String(1000+Math.random()*9000|0);if(!D.players[c])return c}return String(Date.now()%9000+1000)};
 /* a newer copy on the server shows a button that reloads past the cache */
-const VER='20261221081320';
+const VER='20261221130551';
 if(FB){let shown=0;const chkV=async()=>{if(shown||document.hidden)return;try{const t=await(await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\w+)'/);if(m&&m[1]!=VER){shown=1;const b=document.createElement('button');b.id='upd';b.textContent='새 버전이 나왔어요! 눌러서 업데이트';b.onclick=()=>location.replace(location.pathname+'?v='+Date.now());document.body.appendChild(b)}}catch{}};setInterval(chkV,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkV()});setTimeout(chkV,15000)}
 function welcome(){lockP=0;pane('하숙집에 온 걸 환영해요',`<p>처음이면 고유번호 4자리를 정하고, 캐릭터를 만들어 이사 와요.</p><button class="go" id="w-new">새로 이사 오기</button><b>계정이 있어요</b><form class="in" id="w-f"><input id="w-c" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="고유번호 4자리" aria-label="고유번호 4자리" autocomplete="off"><button class="go">들어가기</button></form>`);$('pc').hidden=true;lockP=1;go('gach');untag();
  $('w-new').onclick=pickCode;$('w-f').onsubmit=e=>{e.preventDefault();const c=$('w-c').value.trim();if(!/^\d{4}$/.test(c)){toast('숫자 4자리를 적어 주세요');return}const u=whoCode(c);if(!u){toast('그 번호의 캐릭터가 없어요. 다시 확인해 주세요');return}uid=u;keepCode(u);boss=D.rooms.r1?.own==u;liveOn();lockP=0;$('pc').hidden=false;shut();enterHouse();toast(`${S.pl[u].name} 님, 다시 왔군요!`)}}
