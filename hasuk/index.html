@@ -128,8 +128,17 @@ ren.outputEncoding=T.sRGBEncoding;ren.shadowMap.enabled=true;ren.shadowMap.type=
 const C=c=>new T.Color(c).convertSRGBToLinear(),V=(x,y,z)=>new T.Vector3(x,y,z);
 /* materials: one shared soft material with a gentle rim of light */
 const soft=o=>{const m=new T.MeshStandardMaterial({roughness:.78,...o});m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <output_fragment>','float rf=pow(1.-saturate(dot(normalize(normal),normalize(vViewPosition))),3.);outgoingLight+=diffuseColor.rgb*rf*.3;\n#include <output_fragment>')};return m};
-const M=soft({vertexColors:true}),MH=(()=>{const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.6});m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <output_fragment>',`vec3 nV=normalize(normal),vV=normalize(vViewPosition),dn=normalize((viewMatrix*vec4(0.,-1.,0.,0.)).xyz),tg=normalize(dn-nV*dot(dn,nV)+1e-4),Lh=normalize((viewMatrix*vec4(.4,1.,.7,0.)).xyz),Hh=normalize(Lh+vV);float th=dot(tg,Hh),s1=pow(sqrt(max(0.,1.-(th+.1)*(th+.1))),110.),s2=pow(sqrt(max(0.,1.-(th-.22)*(th-.22))),26.),rf=pow(1.-saturate(dot(nV,vV)),3.),up=saturate(nV.y*.5+.5);outgoingLight+=diffuseColor.rgb*rf*.18+vec3(1.,.97,.93)*s1*.22*up+diffuseColor.rgb*s2*.22*up;
-#include <output_fragment>`)};return m})(),MS=(()=>{const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.62});m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <output_fragment>',`float rf=pow(1.-saturate(dot(normalize(normal),normalize(vViewPosition))),2.2);outgoingLight+=diffuseColor.rgb*vec3(1.,.42,.32)*rf*.2;
+const M=soft({vertexColors:true}),hairMk=c=>{const m=new T.MeshStandardMaterial({color:C(c),roughness:.82});m.onBeforeCompile=s=>{
+ s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 htan;attribute vec3 hinf;varying vec3 vHt;varying vec3 vHi;').replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nvHt=normalMatrix*htan;vHi=hinf;');
+ s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vHt;varying vec3 vHi;float hh(float n){return fract(sin(n*127.1)*43758.5453);}float hn(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(hh(i),hh(i+1.),f);}float hStr;`)
+ .replace('#include <color_fragment>',`#include <color_fragment>
+float hx=vHi.x+sin(vHi.y*5.+vHi.x*.35)*.25,hw=fwidth(hx);float hA=(hn(hx*.9)-.5)*(1.-smoothstep(.5,1.4,hw)),hB=(hn(hx*2.7+31.)-.5)*(1.-smoothstep(.2,.55,hw));hStr=hA*.65+hB*.5;
+float hS=vHi.z*(1.+hStr*.42);diffuseColor.rgb=pow(diffuseColor.rgb,vec3(1.+.5*clamp(1.-hS,0.,1.)))*mix(hS,1.,.12);diffuseColor.rgb*=1.+.1*smoothstep(.45,1.,vHi.y);`)
+ .replace('#include <output_fragment>',`vec3 nV=normalize(normal),vV=normalize(vViewPosition),tg=normalize(vHt+nV*(hStr*.28)+vec3(1e-4)),Lh=normalize((viewMatrix*vec4(.35,1.,.75,0.)).xyz),Hh=normalize(Lh+vV);
+float th1=dot(tg,Hh)+.06,th2=dot(tg,Hh)-.14,s1=pow(sqrt(max(0.,1.-th1*th1)),150.),s2=pow(sqrt(max(0.,1.-th2*th2)),34.),lit_=smoothstep(-.15,.55,dot(nV,Lh)),rf=pow(1.-saturate(dot(nV,vV)),3.),occ=smoothstep(.55,.95,vHi.z);
+vec3 hc=diffuseColor.rgb,hl=mix(hc,vec3(1.,.96,.9),.55);outgoingLight+=hl*s1*(.3+hStr*.5)*lit_*occ+(hc*.75+.02)*s2*(.42+hStr*.4)*lit_*occ+hc*rf*.22;
+#include <output_fragment>`)};return m},MH=M,MS=(()=>{const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.62});m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <output_fragment>',`float rf=pow(1.-saturate(dot(normalize(normal),normalize(vViewPosition))),2.2);outgoingLight+=diffuseColor.rgb*vec3(1.,.42,.32)*rf*.2;
 #include <output_fragment>`)};return m})(),ME=new T.MeshBasicMaterial({vertexColors:true}),MG=new T.MeshStandardMaterial({vertexColors:true,transparent:true,opacity:.32,roughness:.08,depthWrite:false});
 /* modelling kit: every object is merged into at most three meshes */
 const gc={},geo=(k,f)=>gc[k]??=(()=>{const g=f();return g.index?g.toNonIndexed():g})();
@@ -237,16 +246,96 @@ const lockG=(key,pts,r0,nc=4,tw=0)=>geo('lk'+key,()=>{const cu=new T.CatmullRomC
   for(let j=0;j<Ms;j++){const a=j/Ms*2*PI+tw*s,k=Math.cos(a*nc),rr=r*(1+.2*k),d=nr.clone().multiplyScalar(Math.cos(a)).addScaledVector(bn,Math.sin(a)*.78),q=p.clone().addScaledVector(d,rr);P.push(q.x,q.y,q.z);const m=(.8+.2*k)*(1+.6*Math.exp(-(((s-.2)/.1)**2))*Math.max(0,d.normalize().dot(up)))*(1-.25*sm(.6,1,1-Math.abs(d.dot(up))));C.push(m,m,m)}}
  for(let i=0;i<Ls;i++)for(let j=0;j<Ms;j++){const a=i*Ms+j,b=i*Ms+(j+1)%Ms,c=a+Ms,d=b+Ms;I.push(a,b,c,b,d,c)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();return g});
 const bunG=()=>geo('bun',()=>{const g=new T.SphereGeometry(1,30,22),p=g.attributes.position,C=[];for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(z,x),ph=Math.acos(cl(y,-1,1)),w=Math.sin(a*3+ph*8),q=1+.05*w;p.setXYZ(i,x*q,y*q*.92,z*q);const m=(.84+.16*w)*(1+.5*Math.exp(-(((ph-.75)/.3)**2)));C.push(m,m,m)}g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.computeVertexNormals();return g});
-function hairDo(k,hair,hs,bg){const H=(f)=>k.as('h',f),PK='#ff93a6';H(e=>e.a(capG(hs,bg),hair,0,0,0));
- if(0){const FL=[[-.78,-.46,-.16,.14,.44,.76],[-.72,-.43,-.14,.14,.43,.72],[-.8,-.52,-.25,.25,.52,.8],[-.85,-.55,-.28,0,.3,.62],0,[-.7,-.35,0,.35,.7],[-.78,-.46,-.16,.14,.44,.76]][bg];FL.forEach((f,i)=>{const t=Math.min(1.4,LINE[bg](f))+(bg==5?.08:.01),sw=bg==2?Math.sign(f)*.22:bg==3?.35:0,tip=[Math.sin(f)*Math.sin(t)*.468*1.06,Math.cos(t)*.468*.98+.012,Math.cos(f)*Math.sin(t)*.468],m=f*.55+sw*.5,mt=t*.62;H(e=>e.a(lockG('fb'+bg+'_'+i,[[Math.sin(f)*.15+sw*.08,.3,.02],[Math.sin(m)*Math.sin(mt)*.482*1.06,Math.cos(mt)*.478+.012,Math.cos(m)*Math.sin(mt)*.482],tip],.11,3,.2),hair,0,0,0))})}
- if(hs!=4&&hs!=7)for(const q of[-1,1]){const long=hs==2||hs==9;H(e=>e.a(lockG('sd'+q+long,[[q*.36,.22,.21],[q*.45,.02,.23],[q*.46,-.2,.21],[q*.42,long?-.5:-.4,.17]],.085,3),hair,0,0,0))}
- if(bg==6)H(e=>e.a(lockG('ah',[[0,.38,.1],[.02,.56,.16],[.11,.62,.26],[.17,.55,.3]],.04,2),hair,0,0,0));
- if(hs==1)for(const q of[-1,1]){H(e=>e.a(lockG('tw'+q,[[q*.3,.27,-.12],[q*.55,.25,-.15],[q*.7,.02,-.13],[q*.7,-.3,-.07],[q*.6,-.62,0]],.15,5,.8*q),hair,0,0,0));k.s(.075,PK,q*.37,.27,-.12).s(.045,PK,q*.39,.33,-.05)}
- if(hs==5){H(e=>e.a(lockG('pt',[[0,.3,-.36],[0,.33,-.56],[0,.12,-.72],[0,-.2,-.74],[0,-.56,-.62]],.18,5,1.2),hair,0,0,0).a(lockG('pt2',[[.05,.28,-.4],[.11,.24,-.62],[.13,-.02,-.72],[.08,-.36,-.66]],.1,3),hair,0,0,0));k.t(.1,.04,PK,0,.3,-.44,[.35,0,0])}
- if(hs==3){H(e=>e.a(bunG(),hair,0,.52,-.12,[0,0,0],.22));k.t(.15,.035,PK,0,.38,-.1,[PI/2-.25,0,0])}
- if(hs==6)for(const q of[-1,1]){H(e=>e.a(bunG(),hair,q*.3,.42,-.06,[0,q,0],.17));k.t(.12,.03,PK,q*.27,.32,-.05,[PI/2,0,-q*.6])}
- if(hs==8)for(const q of[-1,1]){for(let i=0;i<6;i++)H(e=>e.s(.105-.007*i,hair,q*(.42-i*.008)+q*(i%2?.022:-.022),-.17-i*.125,.03,[1,.78,.85],[0,0,(i%2?.5:-.5)*q]));k.s(.05,PK,q*.385,-.9,.03,[1.2,.8,1]);H(e=>e.a(lockG('bt'+q,[[q*.38,-.88,.03],[q*.39,-1,.04],[q*.38,-1.08,.05]],.07,4),hair,0,0,0))}
- if(hs==7)for(let i=0;i<14;i++){const f=PI*.3+i*PI*1.4/13,t=2.25+.1*(i%2);H(e=>e.s(.12,hair,Math.sin(f)*Math.sin(t)*.47*1.06,Math.cos(t)*.47,Math.cos(f)*Math.sin(t)*.47,[1,.9,1]))}}
+/* ---- hair v2: every style is grown from layered, tapered locks that follow the skull, over a dark under-cap.
+   Locks carry their own flow direction, so the shine runs across the strands the way it does on real hair. */
+const hSm=(a,b,x)=>{const t=cl((x-a)/(b-a),0,1);return t*t*(3-2*t)},hMix=(a,b,t)=>a+(b-a)*t,
+hDir=(f,t)=>V(Math.sin(f)*Math.sin(t),Math.cos(t),Math.cos(f)*Math.sin(t)),
+hPt=(d,r)=>V(d.x*r*1.06,d.y*r*.98+.012,d.z*r*.99),
+hArc=(a,b,s)=>{const o=Math.acos(cl(a.dot(b),-1,1));if(o<1e-4)return a.clone();return a.clone().multiplyScalar(Math.sin((1-s)*o)/Math.sin(o)).addScaledVector(b,Math.sin(s*o)/Math.sin(o))},
+hRnd=k=>{let h=7;for(const c of''+k)h=h*31+c.charCodeAt(0)|0;h=(h>>>0)%2147483646+1;return()=>(h=h*16807%2147483647)/2147483647};
+class Hair{constructor(key){this.P=[];this.G=[];this.X=[];this.I=[];this.S=[];this.rnd=hRnd(key);this.id=0}
+ /* one lock: p(s) is the centre line; w/th are width and thickness; o.end 0 = fine point .. 1 = blunt */
+ lock(p,w,th,o={}){const n=o.n||13,M=o.m||8,id=++this.id,jit=1+(this.rnd()-.5)*.13,b0=this.P.length/3,c=[];for(let i=0;i<=n;i++)c.push(p(i/n));let side0=null;
+  for(let i=0;i<=n;i++){const s=i/n,q=c[i],t=c[Math.min(n,i+1)].clone().sub(c[Math.max(0,i-1)]).normalize();
+   let out=o.out?o.out(q,s,t):V(q.x,Math.max(0,q.y-.012),q.z);out=out.clone().addScaledVector(t,-out.dot(t));if(out.lengthSq()<1e-8)out=side0?t.clone().cross(side0):V(0,0,1);out.normalize();
+   const side=t.clone().cross(out).normalize();side0=side;const e=o.end||0,root=o.root??.5,tip=o.tie?1-.6*hSm(.55,1,s):Math.pow(Math.max(0,1-Math.pow(s,o.tp||2.6)),.8)*(1-e)+Math.sqrt(Math.max(0,1-Math.pow(s,14)))*e,
+    k=Math.max(.02,(root+(1-root)*hSm(0,.42,s))*tip*(i?1:.55)),W_=w*k,H_=th*Math.max(.05,Math.min(1,.45+s*2.2)*Math.pow(tip,.7));
+   for(let j=0;j<M;j++){const a=j/M*2*PI,x=Math.cos(a),y=Math.sin(a),h=(y>0?y:y*.45)*H_,v=q.clone().addScaledVector(side,x*W_).addScaledVector(out,h);this.P.push(v.x,v.y,v.z);this.G.push(t.x,t.y,t.z);
+    const sh=(o.sh??1)*jit*(y<-.1?.6:1)*(1-.2*Math.pow(Math.abs(x),3))*hMix(o.rs??.72,1,hSm(0,.3,s))*(o.tie?hMix(1,.62,hSm(.7,1,s)):1);this.X.push(x*w*70+id*13.7,s,sh)}}
+  for(let i=0;i<n;i++)for(let j=0;j<M;j++){const a=b0+i*M+j,b=b0+i*M+(j+1)%M,d=a+M,e=b+M;this.I.push(a,d,b,b,d,e)}
+  if(o.end||o.tie){const l=b0+n*M;for(let j=1;j<M-1;j++)this.I.push(l,l+j+1,l+j)}return this}
+ /* the under-cap hides the scalp between the locks */
+ cap(edge,r=.449,sh=.62){const N=80,Q=10,b0=this.P.length/3;for(let i=0;i<=N;i++){const f=i/N*2*PI-PI,E=edge(f);for(let j=0;j<=Q;j++){const t=.001+E*j/Q,d=hDir(f,t),v=hPt(d,j==Q?.425:r);this.P.push(v.x,v.y,v.z);const g=hDir(f,t+PI/2);this.G.push(g.x,g.y,g.z);this.X.push(f*22,j/Q,sh)}}
+  for(let i=0;i<N;i++)for(let j=0;j<Q;j++){const a=b0+i*(Q+1)+j,c=a+Q+1;this.I.push(a,a+1,c,c,a+1,c+1)}return this}
+ geo(){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.P,3));g.setIndex(this.I);g.computeVertexNormals();
+  /* lean the normals toward the overall head shape so the locks read as one soft head of hair */
+  const n=g.attributes.normal,p=g.attributes.position,a=V(),b=V();for(let i=0;i<p.count;i++){b.fromBufferAttribute(p,i);const y=b.y;b.y=Math.max(0,y-.01);b.normalize();a.fromBufferAttribute(n,i);if(a.dot(b)>0&&Math.hypot(p.getX(i),p.getZ(i))<.56&&y<.5)a.lerp(b,.3).normalize();n.setXYZ(i,a.x,a.y,a.z)}
+  g.setAttribute('htan',new T.Float32BufferAttribute(this.G,3));g.setAttribute('hinf',new T.Float32BufferAttribute(this.X,3));return g}}
+/* a lock that leaves the crown at `root`, lies on the skull down to T, then hangs */
+const hFall=(root,f,T_,o={})=>{const tE=Math.min(T_,o.t0||1.72),E=hDir(f,tE),A=Math.acos(cl(root.dot(E),-1,1))*.47,B=Math.max(0,T_-tE)*.47,L=A+B,r0=o.r||.468,sd=V(0,1,0).cross(E).normalize();
+ return s=>{const l=s*L,q=Math.min(1,l/A),d=hArc(root,E,q);if(o.sw)d.addScaledVector(sd,o.sw*Math.sin(q*PI)).normalize();const v=hPt(d,hMix(.45,r0,hSm(0,.35,q))+(o.lift||0)*Math.sin(Math.min(1,s)*PI)-(o.tuck||0)*hSm(.7,1,s));
+  const ex=Math.max(0,l-A);if(ex>0){v.y-=ex;const k=ex/.47,BR_=o.B||B,fl=(o.flare||0)*k-(o.curl||0)*Math.pow(hSm(.35,1,ex/BR_),2)+(o.wave?Math.sin(ex*o.wf+o.ph)*o.wave*hSm(0,.12,ex):0);v.x+=Math.sin(f)*fl;v.z+=Math.cos(f)*fl;if(o.wave)v.addScaledVector(sd,Math.cos(ex*o.wf+o.ph)*o.wave*.8*hSm(0,.12,ex));if(o.in)v.addScaledVector(sd,o.in*hSm(0,1,ex/B))}
+  if(o.coil){const k=hSm(o.c0||.3,(o.c0||.3)+.2,s),a=s*o.turn*2*PI+o.ph;const N=V(v.x,0,v.z).normalize();v.addScaledVector(sd,Math.cos(a)*o.coil*k).addScaledVector(N,Math.sin(a)*o.coil*k+o.coil*k*.6)}return v}};
+/* a lock combed flat over the skull from one place to another (hair that is tied back) */
+const hPull=(a,b,r=.462,r1=.475,bow=0)=>s=>{const d=hArc(a,b,s);if(bow){d.y+=bow*Math.sin(s*PI);d.normalize()}return hPt(d,hMix(r-.012,r,hSm(0,.2,s))+(r1-r)*s)};
+/* a tail: a bundle of locks around a spine */
+function hTail(H,pts,R0,n,o={}){const cu=new T.CatmullRomCurve3(pts.map(p=>V(...p)));let nr=null;const fr=[];for(let i=0;i<=80;i++){const t=cu.getTangent(i/80);nr=nr?nr.addScaledVector(t,-nr.dot(t)).normalize():(Math.abs(t.y)<.9?V(0,1,0):V(1,0,0)).cross(t).normalize();fr.push([nr.clone(),t.clone().cross(nr)])}
+ for(let j=0;j<n;j++){const inner=j<n*.3,a=j*2.399+(o.a||0),rho=inner?.35:1,len=inner?.86:.86+H.rnd()*.14,tw=o.tw||0,ph=H.rnd()*.6;
+  const at=s=>{const q=s*len,F_=fr[Math.min(80,Math.round(q*80))],b=(.3+.7*hSm(0,.3,q))*(1-.75*hSm(.45,1,q))*R0*rho,A=a+tw*q,w=o.wave?Math.sin(q*o.wf+ph)*o.wave*hSm(.1,.4,q):0;return cu.getPoint(q).addScaledVector(F_[0],Math.cos(A)*b+w).addScaledVector(F_[1],Math.sin(A)*b)};
+  H.lock(at,R0*(inner?.8:.62),R0*.42,{n:o.n||30,m:7,root:.45,rs:.6,sh:inner?.72:1,tp:3.4,out:(q,s)=>q.clone().sub(cu.getPoint(Math.min(1,s*len))).addScaledVector(fr[0][0],1e-4)})}}
+/* a bun wound from strands */
+function hBun(H,c,R_,up,o={}){const U=V(...up).normalize(),X=(Math.abs(U.y)<.9?V(0,1,0):V(1,0,0)).cross(U).normalize(),Y=U.clone().cross(X),C_=V(...c),at=(a,l,r)=>C_.clone().addScaledVector(X,Math.cos(a)*Math.cos(l)*r).addScaledVector(Y,Math.sin(a)*Math.cos(l)*r).addScaledVector(U,Math.sin(l)*r*.84);
+ for(let i=0;i<9;i++){const a0=i/9*2*PI,q=.93+.1*H.rnd();H.lock(s=>at(a0+s*2.5,-1.0+s*2.45,R_*(.86*q+.1*Math.sin(s*PI))),R_*.46,R_*.3,{n:14,root:.7,rs:.6,tp:4,out:p=>p.clone().sub(C_)})}
+ for(let i=0;i<(o.w??3);i++){const a0=i*2.3+.6,l=.5+H.rnd()*.5;H.lock(s=>at(a0+s*.8,-.5+s*l,R_*(1.02+s*.42)),R_*.09,R_*.07,{n:8,m:5,out:p=>p.clone().sub(C_)})}}
+/* a real three-strand plait */
+function hBraid(H,top,dx,L_,r,q){const n=4.4;for(let i=0;i<3;i++){const ph=i*2*PI/3;H.lock(s=>{const a=s*n*PI+ph,k=r*(1-.32*s);return V(top[0]+q*dx*Math.sin(s*PI*.6)+Math.sin(a)*k*1.02,top[1]-s*L_,top[2]+Math.sin(2*a)*k*.5+.035*Math.sin(s*PI))},r*.92,r*.7,{n:46,m:7,root:.75,rs:.7,end:1,out:(p,s)=>V(Math.sin(s*n*PI+ph)*.25*r,0,Math.cos(s*n*PI*2+ph*2)*.3*r+p.z*.6)})}}
+/* fringe: where each lock lands on the forehead [azimuth, polar, width, sweep], plus where the hair parts */
+const hFr=(n,a,b,g)=>Array.from({length:n},(_,i)=>g(hMix(a,b,i/(n-1)),i)),
+HFR=[{p:[0,.12],tp:2.1,L:[[-1.0,1.5,.1,-.05],[-.74,1.3,.11,-.04],[.98,1.5,.1,.05],[.72,1.31,.11,.04],[-.3,1.3,.105,.05],[.42,1.29,.105,-.05],[-.52,1.36,.115,-.03],[.6,1.35,.11,.03],[.04,1.37,.125,.05],[.2,1.24,.07,-.04]]},
+ {p:[0,.12],end:.62,L:hFr(11,-1,1,(f,i)=>[f,1.35+(i%2?.02:0)+.05*f*f,.094,0])},
+ {p:[0,.62],L:[-1,1].flatMap(q=>[[q*.34,1.1,.085],[q*.6,1.27,.1],[q*.82,1.42,.1],[q*1.0,1.56,.095]].map(([f,t,w])=>[f,t,w,-q*.1]))},
+ {p:[-.62,.62],L:[[-.98,1.42,.09,.05],[-.8,1.2,.08,.04],[-.18,1.0,.1,-.12],[.1,1.13,.105,-.16],[.36,1.25,.105,-.16],[.62,1.36,.1,-.14],[.86,1.46,.095,-.1],[1.02,1.55,.085,-.06]]},
+ {back:1,L:[]},
+ {p:[0,.14],tp:1.25,L:hFr(7,-.93,.93,(f,i)=>[f,1.3+.1*f*f+(i%2?.11:0),.145,f*.04+(i%2?.04:-.04)])},
+ {p:[0,.12],L:[[-.92,1.42,.075,0],[-.66,1.3,.06,.03],[-.42,1.36,.05,.02],[-.2,1.22,.04,.03],[.02,1.4,.045,-.03],[.24,1.27,.045,-.02],[.46,1.38,.055,-.03],[.7,1.3,.06,-.02],[.93,1.43,.075,0]]}];
+const hLine=(f,tied)=>{const a=Math.abs(f);return tied?(a<1.2?hMix(.98,1.44,hSm(.2,1.1,a)):a<1.62?1.44:hMix(1.44,2.06,hSm(1.62,2.0,a))):hMix(1.0,2.06,hSm(.75,1.5,a))};
+const hgC={},hmC={},hairMat=c=>hmC[c]??=hairMk(c),hairG=(hs,bg)=>hgC[hs+'_'+bg]??=(()=>{const H=new Hair(hs*10+bg),R_=H.rnd,tied=[1,3,5,6,8].includes(hs),long=hs==2||hs==9,curl=hs==7,FR=HFR[bg],crown=hDir(PI,.34),jt=a=>(R_()-.5)*a,partD=FR.p?hDir(FR.p[0],FR.p[1]):crown;
+ const front=f=>{const a=Math.abs(f);return bg==4&&a<1.2?.9+.22*f*f:bg==2&&a<1.2?.62+.62*Math.pow(a,.8):bg==3&&a<1.2?.66+.5*Math.pow(Math.abs(f+.6)/1.4,.8):9},fl_=f=>[0,1,5].includes(bg)&&Math.abs(f)<1.2?Math.max(1.09+.1*Math.abs(Math.sin(f*9+.6))+.12*f*f,hLine(f,tied)):hLine(f,tied);
+ H.cap(f=>Math.min(fl_(f),front(f)),.449,curl?.7:.66);
+ /* free-falling hair: three rows, longest underneath */
+ if(!tied){const[Ls,Lb]=HLEN[hs],rows=curl?[[19,0,.472],[16,-.42,.5],[12,-.95,.51]]:[[18,0,.459],[17,-.13,.472],[15,hs==4?-.3:-.34,.485]];
+  rows.forEach(([n,dl,r],k)=>{const a=k==2?1.2:1.12;for(let i=0;i<n;i++){const f=hMix(a,2*PI-a,i/(n-1))+jt(.06),bk=hSm(1.3,3,Math.min(f,2*PI-f)),T_=hMix(Ls,hs==4?2.12:Lb,bk)+dl*(long?1.5:hs==4?.8:.8)+jt(long?(k?.5:.16):k?.16:.05),
+   o=curl?{r,coil:.036,turn:3.6+R_(),ph:R_()*7,c0:.22,flare:.03}:hs==9?{r,wave:.026,wf:15,ph:f*2,flare:.07+.028*k}:hs==2?{r,flare:.035,curl:.05,sw:jt(.05)}:hs==4?{r,tuck:.012,sw:jt(.1)}:{r,flare:.03,curl:.11,sw:jt(.03)};
+   o.B=(hMix(Ls,Lb,bk)-1.72)*.47;H.lock(hFall(crown,f,T_,o),curl?.06:hs==4?.118:.12,curl?.05:.026,{n:curl?30:long?18:15,m:curl?6:8,root:.38,sh:[.86,.95,1][k],rs:.8,tp:curl?6:hs==4?2.6:k?3.4:6,end:curl||hs==4?0:k?0:.3})}})}
+ else{/* tied hair is combed from the hairline to the tie */
+  const ties=hs==5?[[PI,.92]]:hs==3?[[PI,.2]]:hs==1?[[1.92,.98],[-1.92,.98]]:hs==6?[[1.75,.62],[-1.75,.62]]:[[1.72,1.86],[-1.72,1.86]];
+  if(ties.length==1){const E=hDir(...ties[0]);for(let i=0;i<30;i++){const f=hMix(-PI,PI,i/30)+jt(.05),a=Math.abs(f),st=hDir(f,a<1?.62+.35*a:hLine(f,1)+.03+jt(.05));H.lock(hPull(st,E,.462+.006*(i%2),.474),.085,.024,{n:13,root:.42,tie:1,sh:i%2?1:.92,rs:.78})}}
+  else for(const q of[-1,1]){const E=hDir(q*ties[0][0],ties[0][1]),low=hs==8;for(let i=0;i<13;i++){const u=i/12,f=u<.5?0:PI,t=u<.5?hMix(.75,0,u*2):hMix(0,2.02,(u-.5)*2),st=hDir(f+q*.035,Math.max(.02,t));H.lock(hPull(st,E,.464+.005*(i%2),.474),.088,.024,{n:12,root:.8,tie:1,sh:i%2?1:.93,rs:.66})}
+   if(!low)for(let i=0;i<11;i++){const f=q*hMix(1.0,3.0,i/10),st=hDir(f,hLine(f,1)+.03+jt(.04));H.lock(hPull(st,E,.461+.005*(i%2),.474),.08,.024,{n:12,root:.42,tie:1,sh:i%2?.98:.9,rs:.78})}
+   else for(let i=0;i<5;i++){const f=q*hMix(1.95,3.0,i/4),st=hDir(f,hLine(f,1)+.02);H.lock(hPull(st,E,.46,.472),.08,.024,{n:9,root:.7,tie:1,sh:.9,rs:.72})}}}
+ /* fringe */
+ if(FR.back){const E=tied?hDir(PI,hs==5?.8:.25):crown;for(let i=0;i<13;i++){const f=hMix(-1.15,1.15,i/12)+jt(.03),st=hDir(f,.9+.24*f*f+jt(.03));H.lock(hPull(st,E,.466,.47,0),.078,.034,{n:11,root:.75,tie:1,sh:i%2?1:.92,rs:.7})}
+  for(const q of[-1,1])H.lock(hFall(hDir(q*.5,.85),q*.74,1.2,{r:.462,sw:q*.05}),.018,.012,{n:7,m:5})}
+ else{const sd=bg==3?1:0;FR.L.forEach(([f,t,w,sw],i)=>{const root=bg==2?hDir(Math.sign(f)*.12,.5-Math.abs(f)*.42):bg==3?hDir(-.62+(f>-.6?.1:-.1),.62-Math.max(0,f)*.42):hDir(f*.75,tied?.3:.2);
+   H.lock(hFall(root,f,t+jt(.03),{r:.474+(i%2?.008:0),sw,t0:9,lift:bg==1?.004:.012,tuck:.004,...(curl?{coil:.022,turn:2.2,ph:i*1.7,c0:.35}:{})}),w*(curl?.8:1),.03,{n:curl?20:12,m:8,root:.42,end:FR.end||0,tp:FR.tp||2.7,sh:i%2?1:.94,rs:.82})})}
+ /* locks that frame the face */
+ if(hs!=4&&!curl)for(const q of[-1,1]){const lo=long?2.75:hs==0?2.36:2.28;H.lock(hFall(bg==2||bg==4?hDir(q*.3,.45):hDir(q*.9,.3),q*1.13,lo,{r:.476,curl:.05,in:-q*.035,wave:hs==9?.024:0,wf:15,ph:q}),.082,.034,{n:16,root:.4,rs:.82,tp:2.6}).lock(hFall(hDir(q*1.0,.3),q*1.3,lo-.22,{r:.47,curl:.03,in:-q*.02}),.075,.03,{n:14,root:.4,sh:.88,rs:.82})}
+ if(hs==4)for(const q of[-1,1])H.lock(hFall(hDir(q*.9,.3),q*1.16,1.8,{r:.472}),.07,.03,{n:12,root:.4});
+ if(bg==6)H.lock((()=>{const c=new T.CatmullRomCurve3([[0,.44,.02],[.015,.55,.06],[.09,.6,.15],[.15,.55,.2]].map(p=>V(...p)));return s=>c.getPoint(s)})(),.03,.022,{n:10,m:6,out:()=>V(0,.3,1),root:.8});
+ /* tails, buns and plaits */
+ if(hs==1)for(const q of[-1,1])hTail(H,[[q*.44,.27,-.15],[q*.54,.315,-.17],[q*.63,.27,-.18],[q*.7,.08,-.16],[q*.69,-.26,-.1],[q*.6,-.62,-.02]],.15,12,{tw:.7*q,a:q});
+ if(hs==5)hTail(H,[[0,.29,-.4],[0,.355,-.5],[0,.35,-.61],[0,.23,-.71],[0,-.08,-.76],[0,-.5,-.66]],.175,14,{tw:.6});
+ if(hs==3)hBun(H,[0,.585,-.1],.205,[0,1,-.1]);
+ if(hs==6)for(const q of[-1,1])hBun(H,[q*.34,.475,-.07],.165,[q*.55,1,-.05],{w:2});
+ if(hs==8)for(const q of[-1,1]){hBraid(H,[q*.445,-.1,-.05],.03,.74,.08,q);hTail(H,[[q*.462,-.87,-.02],[q*.47,-.96,0],[q*.462,-1.08,.02]],.06,7,{n:8})}
+ return H.geo()})();
+function hairMesh(hair,hs,bg){const m=new T.Mesh(hairG(hs,bg),hairMat(hair));m.castShadow=m.receiveShadow=true;return m}
+function hairDo(k,hair,hs,bg){const PK='#ff93a6';
+ if(hs==1)for(const q of[-1,1])k.t(.066,.03,PK,q*.475,.285,-.155,[0,PI/2,q*.35]).s(.042,'#ffc2cc',q*.5,.355,-.1);
+ if(hs==5)k.t(.078,.033,PK,0,.315,-.455,[.75,0,0]).s(.045,'#ffc2cc',.07,.38,-.44);
+ if(hs==3)k.t(.125,.03,PK,0,.45,-.11,[PI/2-.12,0,0]);
+ if(hs==6)for(const q of[-1,1])k.t(.1,.025,PK,q*.285,.372,-.065,[PI/2,-q*.5,0]);
+ if(hs==8)for(const q of[-1,1])k.t(.048,.022,PK,q*.462,-.855,-.02,[PI/2,0,0]).s(.034,'#ffc2cc',q*.462,-.85,.045)}
 /* ---- decorations: each one is built in its own little frame that sits on the hair and faces out */
 const RH=.468,hp=(f,t,d=0)=>V(Math.sin(f)*Math.sin(t)*(RH+d)*1.06,Math.cos(t)*(RH+d)*.98+.012,Math.cos(f)*Math.sin(t)*(RH+d)),
 frm=(ax,f,t,d=0,tw=0,tilt=0)=>{const n=hp(f,t-tilt,1).sub(V(0,.012,0)).normalize(),q=new T.Quaternion().setFromUnitVectors(ax,n).multiply(new T.Quaternion().setFromAxisAngle(V(0,ax.y?1:0,ax.z?1:0),tw));return new T.Matrix4().compose(hp(f,t,d),q,V(1,1,1))},
@@ -284,10 +373,10 @@ function specs(k,gl){if(!gl)return;const c=['','#6b4a3d','#e0483c','#2f2a33'][gl
  const tb=geo('br',()=>new T.TorusGeometry(.05,.012,8,20,PI));lay(k,M4([0,-.005,Z+.02]),tb,gl==3?'#2a2530':c,[0,0,0]);if(gl==3)bar(k,'#2a2530',[-.3,.05,.4],[.3,.05,.4],.012)}
 const cone_=()=>geo('cone',()=>new T.ConeGeometry(1,1.4,12)),HEAD=[[.95,.97,.96],[.89,1.02,.94],[1.01,.94,.97],[.93,1.01,.95],[.99,.96,.97]];
 const mkChar=({hair='#f3c27a',top='#ff8d7a',ear='',skin='#ffdcc4',pant='#fff1dd',hs=0,bg=0,eye=0,ec='#6b4a3d',br=1,mo=0,ck=1,mole=0,fs=0,gl=0,ot=0,shoe='#b87d55',ht=5,bd=5,hd=5})=>{const g=new T.Group(),u=g.userData={};g.rotation.order='YXZ';const hy=.76+ht*.06,wd=.82+bd*.036,hz=.88+hd*.024,fq=HEAD[fs],body=new T.Group();u.hs=hy;u.hy=.66*hy+.42*hz*fq[1]/.95;g.add(body);body.scale.set(wd,hy,wd);
- u.H=kit(k=>{k.as('s',e=>e.s(.43,skin,0,0,0,[1.06,.95,.98]));for(const q of[-1,1])k.as('s',e=>e.s(.07,skin,q*.45,-.05,-.01,[.5,1,.8]));
+ u.H=kit(k=>{k.as('s',e=>e.a(geo('headS',()=>new T.SphereGeometry(.43,40,28)),skin,0,0,0,[0,0,0],[1.06,.95,.98]));for(const q of[-1,1])k.as('s',e=>e.s(.07,skin,q*.45,-.05,-.01,[.5,1,.8]));
   hairDo(k,hair,hs,bg);
-  deco(k,ear,hair);specs(k,gl);});
- const fp=new T.Mesh(geo('face',()=>{const g=new T.SphereGeometry(.4325,28,20,PI/2-.85,1.7,PI/2-.55,1.2);g.scale(1.06,.95,.98);return g}).clone(),faceMat({eye,ec,br,mo,ck,mole,hair}));fp.renderOrder=1;u.H.add(fp);u.fp=fp;u.fo=fp.material;u.fc=eye==2?null:faceMat({eye:9,ec,br,mo,ck,mole,hair});u.bt=1+Math.random()*4;u.H.scale.set(fq[0]/1.06*hz,fq[1]/.95*hz,fq[2]/.98*hz);u.H.position.y=u.hy;g.add(u.H);
+  deco(k,ear,hair);specs(k,gl);});u.H.add(hairMesh(hair,hs,bg));
+ const fp=new T.Mesh(geo('face',()=>{const g=new T.SphereGeometry(.4325,40,28,PI/2-.85,1.7,PI/2-.55,1.2);g.scale(1.06,.95,.98);return g}).clone(),faceMat({eye,ec,br,mo,ck,mole,hair}));fp.renderOrder=1;u.H.add(fp);u.fp=fp;u.fo=fp.material;u.fc=eye==2?null:faceMat({eye:9,ec,br,mo,ck,mole,hair});u.bt=1+Math.random()*4;u.H.scale.set(fq[0]/1.06*hz,fq[1]/.95*hz,fq[2]/.98*hz);u.H.position.y=u.hy;g.add(u.H);
  body.add(kit(k=>{if(ot==0)k.v([[0,0],[.33,0],[.34,.05],[.24,.32],[.15,.5],[0,.5]],top,0,.24,0).s(.04,'#ffd873',0,.6,.18);else{k.v([[0,0],[.2,0],[.235,.06],[.225,.18],[0,.18]],pant,0,.2,0).v([[0,0],[.25,0],[.255,.04],[.21,.24],[.15,.42],[0,.42]],top,0,.33,0)}
   if(ot==2){k.v([[0,0],[.27,0],[.262,.14],[0,.14]],pant,0,.3,0).b(.24,.18,.06,pant,0,.5,.19,.03,[-.2,0,0]);for(const q of[-1,1])k.p(.022,.24,pant,q*.12,.62,.1,[-.75,0,0]).s(.025,'#ffd873',q*.09,.56,.21)}if(ot==3)k.t(.17,.075,top,0,.7,-.05,[PI/2-.3,0,0]).b(.2,.1,.05,top,0,.42,.22,.03,[-.12,0,0]).p(.01,.1,'#fff',-.05,.58,.18).p(.01,.1,'#fff',.05,.58,.18);if(ot==4){for(const q of[-1,1])k.b(.12,.06,.03,'#fff',q*.07,.67,.15,.015,[-.4,0,q*.5]);k.a(cone_(),'#d6493c',0,.56,.2,[PI-.25,0,0],[.045,.13,.02]).s(.03,'#d6493c',0,.65,.18)}
   if(ot!=3)k.t(.17,.045,ot==4?'#fff':IV,0,.68,0,[PI/2,0,0])}));
@@ -1724,7 +1813,7 @@ let PICK=null;const codeOf=u=>Object.keys(D.codes||{}).find(k=>D.codes[k]?.u==u&
 const whoCode=c=>{const m=D.codes?.[c]?.u;if(typeof m=='string'&&D.players[m])return m;if(D.players[c]&&!Object.values(D.codes||{}).some(x=>x?.u==c))return c;return null};
 const newCode=()=>{for(let i=0;i<500;i++){const c=String(1000+Math.random()*9000|0);if(!D.players[c])return c}return String(Date.now()%9000+1000)};
 /* a newer copy on the server shows a button that reloads past the cache */
-const VER='20261222092905';
+const VER='20261222094553';
 if(FB){let shown=0;const chkV=async()=>{if(shown||document.hidden)return;try{const t=await(await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\w+)'/);if(m&&m[1]!=VER){shown=1;const b=document.createElement('button');b.id='upd';b.textContent='새 버전이 나왔어요! 눌러서 업데이트';b.onclick=()=>location.replace(location.pathname+'?v='+Date.now());document.body.appendChild(b)}}catch{}};setInterval(chkV,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkV()});setTimeout(chkV,15000)}
 function welcome(){lockP=0;pane('하숙집에 온 걸 환영해요',`<p>처음이면 고유번호 4자리를 정하고, 캐릭터를 만들어 이사 와요.</p><button class="go" id="w-new">새로 이사 오기</button><b>계정이 있어요</b><form class="in" id="w-f"><input id="w-c" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="고유번호 4자리" aria-label="고유번호 4자리" autocomplete="off"><button class="go">들어가기</button></form>`);$('pc').hidden=true;lockP=1;go('gach');untag();
  $('w-new').onclick=pickCode;$('w-f').onsubmit=e=>{e.preventDefault();const c=$('w-c').value.trim();if(!/^\d{4}$/.test(c)){toast('숫자 4자리를 적어 주세요');return}const u=whoCode(c);if(!u){toast('그 번호의 캐릭터가 없어요. 다시 확인해 주세요');return}uid=u;keepCode(u);boss=D.rooms.r1?.own==u;liveOn();lockP=0;$('pc').hidden=false;shut();enterHouse();toast(`${S.pl[u].name} 님, 다시 왔군요!`)}}
