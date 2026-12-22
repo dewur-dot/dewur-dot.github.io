@@ -499,7 +499,7 @@ function eye3(x,o,s,c0,E,L,rad,star5,LASH){let c=c0;const q=new T.Color(c),h={};
  else{P(LASH,()=>{x.moveTo(-70,14);x.bezierCurveTo(-66,-58+u,-12,-83+u,26,-80+u);x.bezierCurveTo(70,-76+u,98,-44+u*.7,101,2);x.quadraticCurveTo(100,14,94,22);x.bezierCurveTo(90,-26+u*.7,60,-53+u,20,-57+u);x.bezierCurveTo(-12,-60+u,-51,-43+u,-59,8)});
   if(o.l=='duo'){P(LASH,()=>{x.moveTo(76,-54+u*.7);x.quadraticCurveTo(98,-58+u*.6,117,-70+u*.5);x.quadraticCurveTo(114,-46+u*.4,95,-28+u*.4)});P(LASH,()=>{x.moveTo(93,-30+u*.5);x.quadraticCurveTo(110,-31,125,-39);x.quadraticCurveTo(120,-14,100,-2)})}
   else P(LASH,()=>{x.moveTo(90,-34+u*.6);x.quadraticCurveTo(104,-40+u*.5,118,-52+u*.4);x.quadraticCurveTo(118,-26,101,-6)})}
- if(o.cr)L(4.5,'#5b3440d8',()=>{x.moveTo(-46,-88+u*.8);x.quadraticCurveTo(14,-122+u*.8,84,-98+u*.7)});
+ 
  if(o.lo)for(const[a,b,p,r]of[[89,32,104,37],[79,46,92,55],[63,56,71,68]])L(4,LASH,()=>{x.moveTo(a,b);x.quadraticCurveTo(a+7,b+3,p,r)});
  if(v)L(6,'#c8707ab0',()=>{x.moveTo(-46,54-v);x.quadraticCurveTo(12,74-v,76,42-v)})}
 function faceMat(f){const key='v2'+JSON.stringify(f);return faceT[key]??=(()=>{const t=tex(1024,768,x=>{x.scale(2,2);x.lineCap=x.lineJoin='round';
@@ -2443,7 +2443,7 @@ let PICK=null;const codeOf=u=>Object.keys(D.codes||{}).find(k=>D.codes[k]?.u==u&
 const whoCode=c=>{const m=D.codes?.[c]?.u;if(typeof m=='string'&&D.players[m])return m;if(D.players[c]&&!Object.values(D.codes||{}).some(x=>x?.u==c))return c;return null};
 const newCode=()=>{for(let i=0;i<500;i++){const c=String(1000+Math.random()*9000|0);if(!D.players[c])return c}return String(Date.now()%9000+1000)};
 /* a newer copy on the server shows a button that reloads past the cache */
-const VER='20261222141212';
+const VER='20261222154101';
 if(FB){let shown=0;const chkV=async()=>{if(shown||document.hidden)return;try{const t=await(await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\w+)'/);if(m&&m[1]!=VER){shown=1;const b=document.createElement('button');b.id='upd';b.textContent='새 버전이 나왔어요! 눌러서 업데이트';b.onclick=()=>location.replace(location.pathname+'?v='+Date.now());document.body.appendChild(b)}}catch{}};setInterval(chkV,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkV()});setTimeout(chkV,15000)}
 function welcome(){lockP=0;pane('하숙집에 온 걸 환영해요',`<p>처음이면 고유번호 4자리를 정하고, 캐릭터를 만들어 이사 와요.</p><button class="go" id="w-new">새로 이사 오기</button><b>계정이 있어요</b><form class="in" id="w-f"><input id="w-c" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="고유번호 4자리" aria-label="고유번호 4자리" autocomplete="off"><button class="go">들어가기</button></form>`);$('pc').hidden=true;lockP=1;go('gach');untag();
  $('w-new').onclick=pickCode;$('w-f').onsubmit=e=>{e.preventDefault();const c=$('w-c').value.trim();if(!/^\d{4}$/.test(c)){toast('숫자 4자리를 적어 주세요');return}const u=whoCode(c);if(!u){toast('그 번호의 캐릭터가 없어요. 다시 확인해 주세요');return}uid=u;keepCode(u);boss=D.rooms.r1?.own==u;liveOn();lockP=0;$('pc').hidden=false;shut();enterHouse();toast(`${S.pl[u].name} 님, 다시 왔군요!`)}}
