@@ -1317,7 +1317,7 @@ function others(dt){for(const p in ppl){if(p=='me')continue;const a=ppl[p],v=pre
 function people(dt){others(dt);for(const p of['me']){const a=ppl.me;if(!a)return;if(!a.r){a.r=S.room;rooms[a.r].g.add(a.o);pop(a.o)}if(a.r!='out'&&!opened(a.r)&&!a.q.length){a.r='liv';a.x=2;a.z=3;rooms.liv.g.add(a.o)}
  if(!a.g&&a.q.length){const n=a.q.shift();a.k=0;a.thru=n[0]!=a.r;if(a.thru){a.x+=OF(a.r)[0]-OF(n[0])[0];a.z+=OF(a.r)[1]-OF(n[0])[1];a.r=n[0];RG(a.r).add(a.o);a.o.position.set(a.x,0,a.z)}a.g=[n[1],n[2]]}let r=a.r;
  a.w=0;let walk=0;if(FSH){a.o.visible=!ins;a.o.position.set(a.x,0,a.z);pose(a.o,dt,0);continue}if(MY.ride||MY.pass){rideStep(a,dt);continue}if(!a.sit||JOY)walk=a.w=joyWalk(a,dt);if(a.ap)walk=a.w=apStep(a,dt)||walk;r=a.r;if(a.sit){const i=S.items.find(i=>i.id==a.sit);if(!i||i.r!=r||a.q.length)a.sit=null;else{if(i.k=='bed')lieAt(a,i);else{seatAt(a,i,dt);eyes(a,0)}a.o.visible=!ins;continue}}eyes(a,0);if(a.o.rotation.x&&!a.o.userData.cr){a.o.rotation.x=0;a.o.rotation.z=0;if(a.o.userData.H)a.o.userData.H.rotation.z=0}
- if(a.g){const dx=a.g[0]-a.x,dz=a.g[1]-a.z,d=Math.hypot(dx,dz);if(d<.1)a.g=null;else if((a.k+=dt)>1.5+d/1.4&&(a.k>5||a.q.length)){if(a.q.length||a.thru){a.x=a.g[0];a.z=a.g[1]}a.g=null}else{walk=a.w=1;const v=Math.min(d,dt*(a.q.length||a.thru?3.6:2.6));a.x+=dx/d*v;a.z+=dz/d*v;let t=Math.atan2(dx,dz)-a.o.rotation.y;t=Math.atan2(Math.sin(t),Math.cos(t));a.o.rotation.y+=t*Math.min(1,dt*10)}}
+ if(a.g){const dx=a.g[0]-a.x,dz=a.g[1]-a.z,d=Math.hypot(dx,dz);if(a.gg!==a.g){a.gg=a.g;a.gd=1e9}if(d<a.gd-.08){a.gd=d;a.k=0}if(d<.1)a.g=null;else if((a.k+=dt)>2.2){if(a.q.length||a.thru){a.x=a.g[0];a.z=a.g[1]}a.g=null}else{walk=a.w=1;const v=Math.min(d,dt*(a.q.length||a.thru?3.6:2.6));a.x+=dx/d*v;a.z+=dz/d*v;let t=Math.atan2(dx,dz)-a.o.rotation.y;t=Math.atan2(Math.sin(t),Math.cos(t));a.o.rotation.y+=t*Math.min(1,dt*10)}}
  const jy=a.jump>0?Math.sin(a.jump*PI/JD)*JH:0;for(const i of S.items)if(i.r==r&&!F[i.k][2]&&i.k!='rug'&&i.y<1&&!a.thru&&jy<.4){const q=(SOL[i.k]??.55)*i.s+.2,dx=a.x-i.x,dz=a.z-i.z,d=Math.hypot(dx,dz)||.01;if(d<q){a.x+=dx/d*Math.min(q-d,dt*4)+(-dz/d)*dt*1.2*walk;a.z+=dz/d*Math.min(q-d,dt*4)+dx/d*dt*1.2*walk}}
  const h=S.sz[r];for(const q in S.iw[r])if(S.iw[r][q]<3&&!a.thru&&!(S.iw[r][q]==2&&jy>.7)){const[d,i,j]=q.split('|'),X=-h+ +i,Z=-h+ +j,v=d=='v',cx=v?X:cl(a.x,X,X+1),cz=v?cl(a.z,Z,Z+1):Z,dx=a.x-cx,dz=a.z-cz,D=Math.hypot(dx,dz)||.01;if(D<.32){a.x=cx+dx/D*.32+(v?0:walk*dt*.8);a.z=cz+dz/D*.32+(v?walk*dt*.8:0)}}if(!a.thru&&!a.cor&&r!='out'){a.x=cl(a.x,-h+.3,h-.2);a.z=cl(a.z,-h+.3,h-.2)}a.o.visible=!ins;a.o.position.set(a.x,a.jump>0?Math.sin((a.jump-=dt)*PI/JD)*JH:0,a.z);pose(a.o,dt,walk)}}
 /* live presence: where I am, what I say, what I'm dragging */
@@ -1928,7 +1928,7 @@ function walkTo(a,nx,nz){const r=a.r;a.cor=0;if(r=='out'?outOK(nx,nz):Math.abs(n
   const to=[q,'liv'].find(s=>s!=r&&inRoom(s,X,Z));if(to){a.r=to;a.x=X-OF(to)[0];a.z=Z-OF(to)[1];RG(to).add(a.o);a.o.position.set(a.x,0,a.z);const sr=to=='out'?'liv':to;if(S.room!=sr){S.room=sr;sel=null;draw()}}else{a.x=nx;a.z=nz;a.cor=1}return true}
  return false}
 function joyWalk(a,dt){if(!JOY||WCB||NT)return 0;const m=Math.hypot(JOY.v[0],JOY.v[1]);if(m<.15)return 0;a.q=[];a.g=null;if(a.sit){const i=S.items.find(i=>i.id==a.sit);if(i&&i.r==a.r){const d=i.k=='bed'?1.6*i.s:.7;a.x=cl(i.x+Math.sin(i.a)*d,-S.sz[a.r]+.35,S.sz[a.r]-.3);a.z=cl(i.z+Math.cos(i.a)*d,-S.sz[a.r]+.35,S.sz[a.r]-.3)}a.sit=null}a.thru=0;const f=V();cam.getWorldDirection(f);f.y=0;if(f.lengthSq()<1e-6)f.set(0,0,-1);f.normalize();const w=f.clone().multiplyScalar(-JOY.v[1]).add(V(-f.z,0,f.x).multiplyScalar(JOY.v[0]));w.applyQuaternion(hg.getWorldQuaternion(new T.Quaternion()).invert());w.y=0;const n=w.length()||1,sp=Math.min(1,m)*2.9*dt*(crawl()?.3:1),ux=w.x/n*sp,uz=w.z/n*sp;
- walkTo(a,a.x+ux,a.z+uz)||walkTo(a,a.x+ux,a.z)||walkTo(a,a.x,a.z+uz);let t=Math.atan2(ux,uz)-a.o.rotation.y;t=Math.atan2(Math.sin(t),Math.cos(t));a.o.rotation.y+=t*Math.min(1,dt*12);return 1}
+ slideWalk(a,ux,uz);let t=Math.atan2(ux,uz)-a.o.rotation.y;t=Math.atan2(Math.sin(t),Math.cos(t));a.o.rotation.y+=t*Math.min(1,dt*12);return 1}
 /* tap right on an inner wall or arch to change or erase it */
 function iwHit(){const r=S.room,h=S.sz[r],W1=S.iw[r],rr=ray.ray.clone().applyMatrix4(rooms[r].g.matrixWorld.clone().invert());let b=null;for(const q in W1){const[d,i,j]=q.split('|'),v=d=='v',X=-h+ +i,Z=-h+ +j,H=W1[q]==2?.95:2.25,p=rr.intersectPlane(new T.Plane(v?V(1,0,0):V(0,0,1),v?-X:-Z),V());if(!p)continue;if(!(v?p.z>=Z-.08&&p.z<=Z+1.08:p.x>=X-.08&&p.x<=X+1.08)||p.y<0||p.y>H)continue;const dd=p.distanceTo(rr.origin);if(!b||dd<b.d)b={d:dd,q}}return b?.q}
 
@@ -2637,7 +2637,7 @@ function ckDish(k,i){const n=RC[i][0],r=wkRnd('dd'+i),P=(c,a=.5,b=.3)=>k.c(a,b,.
 
 /* ---- the yard: walk out the front door onto the island */
 const OF=r=>r=='out'?[0,0]:O[r],RG=r=>r=='out'?hg:rooms[r].g,FD=()=>{const l=S.sz.liv,fx=l-1;return{fx,ix:fx,iz:l-.6,ox:O.liv[0]+fx,oz:O.liv[1]+l+.85}};
-const outOK=(X,Z)=>{const w=hg.localToWorld(V(X,0,Z));if(!worldOK(w))return false;for(const q in O){if(EXR.includes(q)&&!opened(q))continue;const m=.38;if(Math.abs(X-O[q][0])<S.sz[q]+m&&Math.abs(Z-O[q][1])<S.sz[q]+m)return false}return true};
+const outOK=(X,Z)=>{const w=hg.localToWorld(V(X,0,Z));if(!worldOK(w))return false;for(const q in O){if(q!='liv'&&q!='wc'&&!opened(q))continue;const m=.38;if(Math.abs(X-O[q][0])<S.sz[q]+m&&Math.abs(Z-O[q][1])<S.sz[q]+m)return false}return true};
 const inRoom=(s,X,Z)=>s=='out'?outOK(X,Z):Math.abs(X-O[s][0])<S.sz[s]-.28&&Math.abs(Z-O[s][1])<S.sz[s]-.28;
 let fdM=null;function frontDeco(){const F_=FD(),k=F_.fx+'|'+S.sz.liv;if(fdM?.userData.k==k)return;if(fdM)free(fdM);fdM=kit(q=>{q.b(1.5,.06,.9,'#f6c7a8',F_.ox,.03,F_.oz-.05,.04).b(1.2,.02,.6,'#ff9fb5',F_.ox,.07,F_.oz-.05,.03);q.a(heart(.1),'#fff',F_.ox,.085,F_.oz-.05,[-PI/2,0,0],.22);for(let i=0;i<5;i++)q.c(.32,.34,.05,'#efe3d0',F_.ox+(i%2?.3:-.2),.03,F_.oz+.9+i*.75)});fdM.userData.k=k;hg.add(fdM)}
 /* sleeping: lie down in bed with eyes shut */
@@ -3150,7 +3150,7 @@ home.add(kit(k=>{const L=BRG.z1-BRG.z0+1,zc=(BRG.z0+BRG.z1)/2;k.b(2.9,.16,L,'#e2
 {const sign=(t,x,z,ry)=>{const g=new T.Group(),p=plate(t);p.scale.setScalar(1.7);p.position.set(0,1.55,.06);g.add(kit(k=>k.c(.06,.07,1.6,'#c99a62',-.9,.8,0).c(.06,.07,1.6,'#c99a62',.9,.8,0).b(2.2,.75,.08,'#fffaf0',0,1.55,0,.08)));g.add(p);g.position.set(x,0,z);g.rotation.y=ry;home.add(g)};sign('🏘️ 마을 가는 길',2.6,30.5,0);sign('🏠 하숙집 가는 길',-2.6,47.2,PI)}
 /* where you can stand: the island, the bridge, the town island minus its buildings */
 const BLD=DEST.filter(d=>d.id!='home').map(d=>{const c=tw2w(d.pos),f=tw2w(d.front),dr=f.clone().sub(c).setY(0).normalize();return{d,x:c.x,z:c.z,door:c.clone().add(dr.multiplyScalar(2.7)),r:d.shop=='car'||d.j=='fact'?3.3:2.9}});
-function worldOK(w){if(FR?.G&&w.x<-22){if(Math.abs(w.z-FR.bz)<1.1&&w.x>-50)return true;if(w.x<-46&&frIn(w))return frOK(w)}if(pierOK(w)||shopOK(w))return true;if((w.x/25.5)**2+((w.z-9)/20.5)**2<=1)return true;if(Math.abs(w.x)<BRG.w&&w.z>BRG.z0-1.5&&w.z<BRG.z1+1.5)return true;if(((w.x+31)/40.5)**2+((w.z-60)/20.5)**2<=1){if(npBlk(w))return false;for(const b of BLD)if((w.x-b.x)**2+(w.z-b.z)**2<b.r*b.r)return false;return true}return false}
+function worldOK(w){if(FR?.G&&w.x<-22){if(Math.abs(w.z-FR.bz)<1.1&&w.x>-50)return true;if(w.x<-46&&frIn(w))return frOK(w)}if(pierOK(w)||shopOK(w))return true;if((w.x/25.5)**2+((w.z-9)/20.5)**2<=1)return true;if(Math.abs(w.x)<BRG.w&&w.z>BRG.z0-1.5&&w.z<BRG.z1+1.5)return true;if(((w.x+31)/40.5)**2+((w.z-60)/20.5)**2<=1){if(npBlk(w))return false;for(const b of BLD)if(bldHit(b,w))return false;return true}return false}
 function enterB(b){if(MY.ride||MY.pass)getOff(1);beep(700,.08);if(b.d.j)jobIntro(b.d.j);else shopV(b.d.shop)}
 /* ---- driving anywhere */
 const MY={ride:null,pass:null,park:null},PKO={};
@@ -4956,6 +4956,13 @@ function cwTick(dt){if((jiT+=dt)<.3)return;jiT=0;
  if(W9?.co&&!W9.over){const w=W9,L=D.lobby?.[w.j];if(L?.id&&L.id!=w.lid&&L.host!=uid&&!w.tl&&Date.now()-num(L.st)<9e4&&!Object.keys(w.pe).length&&Object.keys(w.s).every(k=>!w.s[k]?.pay)){const q=wkLive(w.j);if(q){wkJoin(w.j,q);wkSay('같은 조로 합쳤어요! 같이 일해요',3)}}}
  let b=null;if(mode=='home'&&!W9&&!NT&&!CIN&&$('pane').hidden&&NLB.hidden&&okW())for(const j in JOB){const q=wkLive(j);if(q&&q.p.some(p=>p!=uid)){b=[j,q];break}}
  CWB.hidden=!b;if(b){const t=`👫 ${S.pl[b[1].p.find(p=>p!=uid)]?.name||'친구'} 님이 ${JOB[b[0]][0]}에서 일하는 중 · 같이 하기`;if(CWB.textContent!=t)CWB.textContent=t;CWB.onclick=e=>{e.stopPropagation();const q=wkLive(b[0]);if(!q||!okW())return;if(MY.ride||MY.pass)getOff(1);CWB.hidden=true;wkJoin(b[0],q)}}}
+/* walls that match what you see: buildings are boxes or rounds, not big invisible circles */
+var BHX={mart:[2.45,1.75],hosp:[2.65,1.4],car:[2.6,1.95],fact:[2.45,1.85],cloth:[2.2,1.8],moto:[2.25,1.72],hair:[2.2,1.65],bike:[2.25,1.72],meat:[2.15,1.72]},BRO={cafe:2.15,cook:2.25};
+function bldHit(b,w){if(!BRO)return(w.x-b.x)**2+(w.z-b.z)**2<b.r*b.r;const X=w.x-b.x,Z=w.z-b.z,m=.26,R=BRO[b.d.id];if(R)return X*X+Z*Z<(R+m)**2;if(X*X+Z*Z>13)return false;const fx=(b.door.x-b.x)/2.7,fz=(b.door.z-b.z)/2.7,h=BHX[b.d.id]||[2.2,1.7];return Math.abs(X*fz-Z*fx)<h[0]+m&&Math.abs(X*fx+Z*fz)<h[1]+m}
+/* brush along a wall instead of stopping dead */
+function slideWalk(a,ux,uz){if(walkTo(a,a.x+ux,a.z+uz))return;if(a.r!='out'){walkTo(a,a.x+ux,a.z)||walkTo(a,a.x,a.z+uz);return}
+ if(!outOK(a.x,a.z)){const p=freePos(a.x,a.z,.05);if(p){a.x=p[0];a.z=p[1]}return}
+ const s0=a.sld||1;for(const t of[.3,.6,.9,1.2,1.45,1.6,1.75])for(const s of[s0,-s0]){const c=Math.cos(t*s),n=Math.sin(t*s),k=Math.max(.35,Math.cos(t));if(walkTo(a,a.x+(ux*c-uz*n)*k,a.z+(ux*n+uz*c)*k)){a.sld=s;return}}}
 
 /* ==== every shop has its own building. front is +z ==== */
 function SHN_(){return{bike:1,mart:1,cafe:1,hair:1,moto:1,meat:1,hosp:1,cook:1,cloth:1}}
@@ -5139,7 +5146,7 @@ let PICK=null;const codeOf=u=>Object.keys(D.codes||{}).find(k=>D.codes[k]?.u==u&
 const whoCode=c=>{const m=D.codes?.[c]?.u;if(typeof m=='string'&&D.players[m])return m;if(D.players[c]&&!Object.values(D.codes||{}).some(x=>x?.u==c))return c;return null};
 const newCode=()=>{for(let i=0;i<500;i++){const c=String(1000+Math.random()*9000|0);if(!D.players[c])return c}return String(Date.now()%9000+1000)};
 /* a newer copy on the server shows a button that reloads past the cache */
-const VER='20261223223413';
+const VER='20261223224916';
 if(FB){let shown=0;const chkV=async()=>{if(shown||document.hidden)return;try{const t=await(await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\w+)'/);if(m&&m[1]!=VER){shown=1;const b=document.createElement('button');b.id='upd';b.textContent='새 버전이 나왔어요! 눌러서 업데이트';b.onclick=()=>location.replace(location.pathname+'?v='+Date.now());document.body.appendChild(b)}}catch{}};setInterval(chkV,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkV()});setTimeout(chkV,15000)}
 function welcome(){lockP=0;pane('하숙집에 온 걸 환영해요',`<p>처음이면 고유번호 4자리를 정하고, 캐릭터를 만들어 이사 와요.</p><button class="go" id="w-new">새로 이사 오기</button><b>계정이 있어요</b><form class="in" id="w-f"><input id="w-c" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="고유번호 4자리" aria-label="고유번호 4자리" autocomplete="off"><button class="go">들어가기</button></form>`);$('pc').hidden=true;lockP=1;go('gach');untag();
  $('w-new').onclick=pickCode;$('w-f').onsubmit=e=>{e.preventDefault();const c=$('w-c').value.trim();if(!/^\d{4}$/.test(c)){toast('숫자 4자리를 적어 주세요');return}const u=whoCode(c);if(!u){toast('그 번호의 캐릭터가 없어요. 다시 확인해 주세요');return}uid=u;keepCode(u);boss=D.rooms.r1?.own==u;liveOn();lockP=0;$('pc').hidden=false;shut();enterHouse();toast(`${S.pl[u].name} 님, 다시 왔군요!`)}}
