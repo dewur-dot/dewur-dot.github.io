@@ -5125,7 +5125,7 @@ function wpnUse(k){const W=WPX[k],a=ppl.me;if(!a||PAL_z||!okW()||a.o.userData.ac
  if(k=='bow'){const q=bowAim();a.q=[];a.g=null;if(q)faceTo(a,q.o.getWorldPosition(V()));sfx('swing',.35,.6);doAct(a,'bow',()=>{const f=a.o.getWorldDirection(V()).setY(0).normalize(),s=a.o.getWorldPosition(V()).addScaledVector(f,.5);s.y+=1;const o=arrMk(toolT(k)>1),live=q&&!q.down&&q.o.parent,e=()=>{const p=live&&q.o.parent?q.o.getWorldPosition(V()):s.clone().addScaledVector(f,10);p.y+=live?(q.big?2.2:.45):-.9;return p},D=s.distanceTo(e());home.add(o);sfx('swing',.9,1.7);tw(Math.max(.1,D*.045),t=>{const p=e();o.position.lerpVectors(s,p,t);o.position.y+=Math.sin(t*PI)*D*.03;o.lookAt(p)},()=>{free(o);if(live&&!q.down&&q.o.parent)wildHit(q,'bow');else if(!q)hint('🏹 앞에 동물이 없어요. 동물 쪽을 보고 쏴요')})});return}
  sfx(k=='hammer'?'swing':['slash1','slash2'],k=='hammer'?1:.9,k=='hammer'?.65:k=='club'?.7:k=='spear'?1.25:.95);doAct(a,W.a,()=>{const h=wildSmack(k);if(k=='hammer'){sfx('land',.8,.7);shkV=Math.max(shkV,.05)}if(!h&&a.r!='out')hint(`${W.ic} 동물은 바깥 풀밭에 나와요`)})}
 const wpAfter=(q,k)=>{const W=WPX[k];if(!W||q.big)return;if(W.kb)q.kb=Math.max(q.kb||0,.2)*W.kb;if(k=='hammer'){q.wu=0;q.cd=2;q.rest=AGG[q.b[0]]?0:1.6}};
-function wpnPane(){const bar=n=>'●'.repeat(n)+'<i style="opacity:.25;font-style:normal">'+'●'.repeat(5-n)+'</i>';pane('⚔️ 무쇠네 대장간',`<p>사냥할 때 쓰는 무기예요. <small>내 돈 ${won(mine_m())}</small></p>${Object.entries(WPX).map(([k,W])=>`<b>${W.ic} ${W.n}</b><p><small>${W.tx}<br>세기 ${bar(W.s[0])} · 빠르기 ${bar(W.s[1])} · 거리 ${bar(W.s[2])}</small></p>${[1,2].map(i=>{const c=toolT(k);return`<button class="seed" data-wb="${k}:${i}" ${i<=c||mine_m()<W.p[i]?'disabled':''}><i class="wic">${IC[k]}</i><span><b>${W.t[i]}</b><br><small>세기 ${W.d[i]}</small></span><b>${i==c?'사용 중':i<c?'갖고 있음':won(W.p[i])}</b></button>`}).join('')}`).join('')}<b>🔪 칼</b>${TOOLS.knife.map((r,i)=>{const c=toolT('knife');return i?`<button class="seed" data-wb="knife:${i}" ${i<=c||mine_m()<r[1]?'disabled':''}><i class="wic">${IC.knife}</i><span><b>${r[0]}</b><br><small>세기 ${[15,24,36][i]}</small></span><b>${i==c?'사용 중':i<c?'갖고 있음':won(r[1])}</b></button>`:''}).join('')}<button data-gb="1">닫기</button>`);
+function wpnPane(){const bar=n=>'●'.repeat(n)+'<i style="opacity:.25;font-style:normal">'+'●'.repeat(5-n)+'</i>';pane('⚔️ 바론의 대장간',`<p>사냥할 때 쓰는 무기예요. <small>내 돈 ${won(mine_m())}</small></p>${Object.entries(WPX).map(([k,W])=>`<b>${W.ic} ${W.n}</b><p><small>${W.tx}<br>세기 ${bar(W.s[0])} · 빠르기 ${bar(W.s[1])} · 거리 ${bar(W.s[2])}</small></p>${[1,2].map(i=>{const c=toolT(k);return`<button class="seed" data-wb="${k}:${i}" ${i<=c||mine_m()<W.p[i]?'disabled':''}><i class="wic">${IC[k]}</i><span><b>${W.t[i]}</b><br><small>세기 ${W.d[i]}</small></span><b>${i==c?'사용 중':i<c?'갖고 있음':won(W.p[i])}</b></button>`}).join('')}`).join('')}<b>🔪 칼</b>${TOOLS.knife.map((r,i)=>{const c=toolT('knife');return i?`<button class="seed" data-wb="knife:${i}" ${i<=c||mine_m()<r[1]?'disabled':''}><i class="wic">${IC.knife}</i><span><b>${r[0]}</b><br><small>세기 ${[15,24,36][i]}</small></span><b>${i==c?'사용 중':i<c?'갖고 있음':won(r[1])}</b></button>`:''}).join('')}<button data-gb="1">닫기</button>`);
  all('[data-wb]',d=>{if(!okW())return;const[k,s]=d.wb.split(':'),i=+s,p=TOOLS[k][i][1];if(i<=toolT(k)||mine_m()<p)return;payMe(p);upd(q=>{q[k]=i});log(`대장간에서 ${TOOLS[k][i][0]}을(를) 샀어요`);yay();toast(`${TOOLS[k][i][0]}! 도구 버튼을 꾹 누르면 바꿔요`);wpSet(k);setTimeout(wpnPane,200)});all('[data-gb]',shut)}
 Object.assign(IC,(()=>{const s=b=>`<svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(42 24 24)">${b}</g></svg>`,w='#b9804f',v='#dfe8ee',g='#b4c3cd';return{
  sword:s(`<path d="M20.5 33V6L24 0l3.500 6v27z" fill="${v}"/><path d="M24 33V0l3.500 6v27z" fill="${g}"/><rect x="14" y="32" width="20" height="4.500" rx="2.200" fill="#ffcf5c"/><rect x="21" y="36" width="6" height="10" rx="3" fill="${w}"/>`),
@@ -5180,7 +5180,7 @@ const vlAntler=(k,q,s=1,c='#e6dcc2')=>{const P=L=>L.map(([x,y,z])=>[q*x*s,y*s,z*
 const npPaintAdd=(u,f)=>{const m=u.fo.map.clone(),c=document.createElement("canvas"),s=u.fo.map.image;c.width=s.width;c.height=s.height;const x=c.getContext("2d");x.drawImage(s,0,0);x.save();x.setTransform(s.width/512,0,0,s.width/512,0,0);x.lineCap=x.lineJoin="round";f(x);x.restore();m.image=c;m.needsUpdate=true;const M=u.fo.clone();M.map=m;if(u.fp.material==u.fo)u.fp.material=M;u.fo=M;u.fc=null};
 const vlMoon=()=>geo('vmoon',()=>{const s=new T.Shape();s.absarc(0,0,.05,.6,2*PI-.6,false);s.absarc(.022,0,.039,2*PI-.95,.95,true);return new T.ExtrudeGeometry(s,{depth:.012,bevelEnabled:true,bevelSize:.003,bevelThickness:.003,bevelSegments:2,curveSegments:24})});
 NPS.push(
-{id:'nok',n:'녹시야',job:'사냥꾼',tag:'사슴뿔 마을의 사냥꾼',bg:['#cfe3d6','#f3f0e2'],
+{id:'nok',n:'녹시',job:'사냥꾼',tag:'말수가 적고 날렵한 부족의 사냥꾼',bg:['#cfe3d6','#f3f0e2'],
 mk(){const g=new T.Group();
  const G1='#4f8a72',G2='#2f5f4c',W_='#ddd9e8',o=npNew({hc:'#f3f1f6',hs:2,bg:12,skin:'#a8735c',eye:10,ec:'#2fc2b0',br:5,mo:6,ck:0,fs:1,top:'#d9d5e3',pant:'#33463f',ot:15,tp:1,bt:0,sh:2,shoe:'#5a4638',ht:9,bd:4,hd:2},(o,u)=>{
   npOn(o,k=>{
@@ -5200,7 +5200,7 @@ mk(){const g=new T.Group();
   /* a blade braided out of light */
   o.add(kit(k=>{const L=(p,n=26)=>Array.from({length:n},(_,i)=>{const t=i/(n-1),y=.74-t*.62,r=.024*(1-.75*t);return[-.24+Math.cos(t*15+p)*r-t*.05,y,.12+Math.sin(t*15+p)*r+t*.2]});k.as('e',e=>{for(const[p,c]of[[0,'#8ff5e2'],[2.1,'#5fd8c6'],[4.2,'#b6fff2']])pipe(e,c,L(p),.0085,6)}).of(13,e=>e.c(.018,.018,.11,'#4a372c',-.243,.63,.13,[.28,0,.07]))}))});
  g.add(o);return g}},
-{id:'chief',n:'백록',job:'촌장',tag:'사슴뿔 마을의 촌장',bg:['#ecd9c8','#f7efe0'],
+{id:'chief',n:'오르칸',job:'족장 겸 주술사',tag:'정령과 이야기하며 부족을 이끄는 족장',bg:['#ecd9c8','#f7efe0'],
 mk(){const g=new T.Group(),RD='#7d2f35',R2='#93404a',CR_='#ece0c6',HR='#efecf2';
  const o=npNew({hc:HR,hs:2,bg:4,skin:'#c08a68',eye:30,ec:0,br:0,mo:0,ck:0,fs:1,top:'#e9dcc0',pant:'#5a4038',ot:15,tp:1,bt:0,sh:2,shoe:'#5b4030',ht:10,bd:5,hd:1},(o,u)=>{
   npPaint(u,x=>{x.clearRect(180,250,152,134);npStern(x,'#6f7a4a','#e4e0e6','#8a5642');x.fillStyle='#e0a23c';for(const s of[-1,1]){x.beginPath();x.moveTo(256+s*82,232);x.lineTo(256+s*150,222);x.lineTo(256+s*146,234);x.lineTo(256+s*92,244);x.fill()}x.strokeStyle='#7a4638';x.lineWidth=6;x.beginPath();x.moveTo(232,NPMY+3);x.quadraticCurveTo(256,NPMY-2,280,NPMY+3);x.stroke()});
@@ -5223,7 +5223,7 @@ mk(){const g=new T.Group(),RD='#7d2f35',R2='#93404a',CR_='#ece0c6',HR='#efecf2';
   /* the forked staff and its bell */
   o.add(kit(k=>{const S='#6b4a38';k.of(1,e=>{pipe(e,S,[[.33,.02,.2],[.325,.5,.2],[.335,.95,.2],[.33,1.3,.2]],.022,30,8);pipe(e,S,[[.33,1.28,.2],[.25,1.42,.2],[.27,1.56,.2],[.235,1.66,.2]],.018,14,7);pipe(e,S,[[.33,1.28,.2],[.43,1.42,.2],[.42,1.55,.2],[.47,1.7,.2],[.44,1.78,.2]],.018,16,7)});vlWrap(k,'#e6dcc4',1.08,1.24,.026,6,{x:.333,z:.2});vlWrap(k,'#e6dcc4',.3,.42,.026,5,{x:.327,z:.2});k.of(4,e=>e.t(.014,.004,'#c9a05a',.45,1.5,.2).v([[0,.075],[.018,.07],[.03,.045],[.035,.01],[.045,0],[.038,0],[0,.012]].reverse(),'#d8b062',.45,1.405,.2)).s(.011,'#8a6a3a',.45,1.4,.2)}))});
  o.scale.setScalar(1.2);g.add(o);return g}},
-{id:'smith',n:'무쇠',job:'대장장이',tag:'웃음소리가 망치보다 큰 대장장이',bg:['#f3d8c2','#f8ecdc'],
+{id:'smith',n:'바론',job:'대장장이',tag:'호탕하고 정이 많은 대장장이',bg:['#f3d8c2','#f8ecdc'],
 mk(){const g=new T.Group(),LE='#7a4a33',HR='#33241f';
  const o=npNew({hc:HR,hs:4,bg:3,skin:'#c98a63',eye:2,ec:0,br:7,mo:10,ck:1,fs:4,top:'#2e2628',pant:'#3f322f',ot:15,tp:8,bt:0,sh:2,shoe:'#4a3630',ht:10,bd:10,hd:1},(o,u)=>{const c=u.skin,j=JAW[4];npWig(u,npQuiff());
   npTop(o,k=>{k.of(0,e=>e.a(npBeard(j),HR,0,0,0));for(const q of[-1,1])for(let i=0;i<3;i++)k.of(0,e=>e.a(lockG('vsm'+q+i,[[0,-.2+i*.008,.43],[q*.05,-.205+i*.007,.426],[q*(.1+i*.012),-.215+i*.004,.405],[q*(.14+i*.012),-.25,.375]],.024,3),HR,0,0,0))});
@@ -5242,7 +5242,7 @@ mk(){const g=new T.Group(),LE='#7a4a33',HR='#33241f';
   /* the hammer over his shoulder */
   o.add((()=>{const h=kit(k=>{k.of(1,e=>e.c(.026,.03,1.0,'#5a3c2c',0,-.02,0));vlWrap(k,'#e3d8c2',-.42,-.3,.034,5);k.of(4,e=>{e.b(.26,.3,.46,'#6d6a72',0,.52,0,.03).b(.275,.05,.475,'#57545c',0,.52,0,.012);for(const[x,y,z,r]of[[.13,.6,.1,.05],[-.131,.45,-.1,.06],[.131,.42,-.14,.04],[.05,.55,.231,.05],[-.06,.46,-.231,.05]])e.s(r,'#a5633a',x,y,z,[Math.abs(x)>.12?.08:1.1,.7,Math.abs(x)>.12?1.1:.08])})});h.position.set(-.31,.98,.06);h.rotation.set(-1.02,0,.1);return h})())});
  o.scale.setScalar(1.16);g.add(o);return g}},
-{id:'seer',n:'달래 할머니',job:'점술가',tag:'달과 별에게 길을 묻는 할머니',bg:['#e2d3ea','#f6ecf2'],
+{id:'seer',n:'모라',job:'점술가',tag:'타로로 운명을 점치는 수상한 할머니',bg:['#e2d3ea','#f6ecf2'],
 mk(){const g=new T.Group(),PU='#6f4478',P2='#5b3664',HR='#cfc8d6';
  const o=npNew({hc:HR,hs:21,bg:3,skin:'#e8b99c',eye:2,ec:3,br:6,mo:12,ck:1,fs:2,top:'#eee3cc',pant:'#d9ccb0',ot:0,sh:5,shoe:'#6b4a38',ht:0,bd:6,hd:7},(o,u)=>{
   npPaintAdd(u,x=>{x.strokeStyle='#a8705c70';x.lineWidth=3;for(const s of[-1,1]){for(const[a,b,c,d]of[[172,176,188,170],[172,190,190,192]]){x.beginPath();x.moveTo(256+s*a,b);x.quadraticCurveTo(256+s*(a+8),(b+d)/2,256+s*c,d);x.stroke()}x.beginPath();x.moveTo(256+s*56,262);x.quadraticCurveTo(256+s*68,284,256+s*58,304);x.stroke()}for(const y of[96,108]){x.beginPath();x.moveTo(222,y);x.quadraticCurveTo(256,y-6,290,y);x.stroke()}});
@@ -5258,7 +5258,7 @@ mk(){const g=new T.Group(),PU='#6f4478',P2='#5b3664',HR='#cfc8d6';
    for(let i=0;i<3;i++){const a=(i-1)*-.42,x=.25+Math.sin(-a)*.15,y=.76+Math.cos(a)*.15,z=.27+i*.006;k.of(6,e=>e.b(.125,.2,.007,'#d9b45e',x,y,z,.012,[0,0,a]).b(.112,.187,.009,'#2c2438',x,y,z,.01,[0,0,a]));if(i==0)k.a(star(.07),'#f0cf74',x,y,z+.006,[0,0,a],[.075,.075,.05]);if(i==1){k.of(4,e=>e.s(.02,'#f0cf74',x,y,z+.005,[1,1,.3]));for(let q=0;q<8;q++)k.of(4,e=>e.b(.005,.018,.003,'#f0cf74',x+Math.sin(q*PI/4)*.034,y+Math.cos(q*PI/4)*.034,z+.006,.001,[0,0,-q*PI/4]))}if(i==2)k.of(4,e=>e.a(vlMoon(),'#f0cf74',x,y,z+.003,[0,0,a],[.55,.55,.3]))}}));
   u.B.rotation.x=.12});
  o.scale.setScalar(.92);g.add(o);return g}},
-{id:'kka',n:'까치',job:'심부름꾼',tag:'열매 바구니를 든 아이',bg:['#fbe6bd','#fdf3dd'],
+{id:'kka',n:'포포',job:'과일 장수',tag:'숲에서 딴 과일을 파는 명랑한 꼬마',bg:['#fbe6bd','#fdf3dd'],
 mk(){const g=new T.Group(),HR='#f3f0f4',YE='#dba23a';
  const o=npNew({hc:HR,hs:17,bg:12,skin:'#d99c74',eye:1,ec:2,br:3,mo:10,ck:1,fs:2,top:'#f3ead6',pant:'#4a3a36',ot:15,tp:1,bt:0,sh:2,shoe:'#c08a4e',ht:2,bd:4,hd:7},(o,u)=>{
   npPaintAdd(u,x=>{x.strokeStyle='#f0b43c';x.lineWidth=7;for(const s of[-1,1])for(let i=0;i<2;i++){x.beginPath();x.moveTo(256+s*150,226+i*14);x.lineTo(256+s*176,221+i*14);x.stroke()}});
@@ -5348,11 +5348,11 @@ function vlTown(){const add=(p,ry,f,R=46,blk)=>{const[x,z]=p,g=kit(k=>f(k));g.po
    for(const[x,h]of[[1.7,.5],[4.0,.65]]){k.of(13,e=>e.c(.006,.006,h,'#4a372c',X(x),y-.2-h/2,.05));k.of(4,e=>e.v([[0,.15],[.04,.14],[.06,.09],[.07,.02],[.09,0],[.076,0],[0,.03]].reverse(),'#c9a04e',X(x),y-.36-h,.05))}},70,[[0,0,.8]]);VLS.y=gh(...vlS(3.6,0))+.1+3.5+.12}
  for(const q of[VLC,VLG,vlP(5,6,VLH.smith),VLH.seer])NLI.push([q[0],2,q[1],q==VLC?17:11]);
  for(const id of VPO){const q=vlP(...VLT[id].d);NPL['vl_'+id]=['W',q[0],q[1],0,0]}
- Object.assign(NPLN,{vl_nok:'마을 문 앞',vl_chief:'촌장의 집 앞',vl_smith:'대장간',vl_seer:'점집 천막 앞',vl_kka:'과일 가판대 앞'});
- Object.assign(NOW_,{nok:['아야! …방금 그거, 주먹이야? 손목이 비었어.','아야! 한 번은 봐줬다. 두 번은 없어.','아야! …제법인데. 짐승 앞에선 그러지 마.'],chief:['아야! 허허, 뿔은 건드리지 말게.','아야! 이 나이에 맞아 보기는 처음이구먼.','아야! …기운이 넘치는 손님이로고.'],smith:['아야! 으하하! 모기가 물었나 했네!','아야! 좋은 주먹이다! 쇠를 들면 더 좋겠어!','아야! 한 번 더 해 봐라! 으하하!'],seer:['아야! 이건 카드에 안 나왔는데.','아야! 고얀 것, 오늘 운세 깎는다.','아야! 할미 허리 나간다!'],kka:['아야! 사과 떨어질 뻔했잖아!','아야! 녹시야 언니한테 이른다!','아야! 그럼 사과 안 줘!']});
+ Object.assign(NPLN,{vl_nok:'마을 문 앞',vl_chief:'족장의 집 앞',vl_smith:'대장간',vl_seer:'점집 천막 앞',vl_kka:'과일 가판대 앞'});
+ Object.assign(NOW_,{nok:['아야. …왜.','아야. 한 번은 봐줘.','아야. …손목 비었어.'],chief:['아야! 허허, 정령들이 웃고 있구먼.','아야! 뿔은 건드리지 말게. 물려받은 걸세.','아야! 기운이 넘치는 손님이로고.'],smith:['아야! 으하하! 모기가 물었나 했네!','아야! 좋은 주먹이다! 밥 먹고 한 번 더 때려라!','아야! 네 손은 안 아프냐? 어디 보자!'],seer:['아야! 이건 카드에 안 나왔는데….','아야! 네 오늘 운세, 방금 바뀌었다. 흐흐흐.','아야! 할미 허리 나간다!'],kka:['아야! 사과 떨어질 뻔했잖아!','아야! 녹시 언니한테 이른다!','아야! 때리면 과일 두 배로 받을 거야!']});
  Object.assign(NEM,{});}
 /* the fire breathes; the smith's hammer rings now and then */
-let vlT_=4;function vlTick(dt){const w=ppl.me?.o.parent?ppl.me.o.getWorldPosition(NV3):null;if(!w)return;const d=vlNear(w);if(VLF){VLF.visible=d<70;if(d<70)VLF.children.forEach((m,i)=>{const s=m.userData.s;m.scale.set(s*(.9+.12*Math.sin(time*7+i*2)),s*(1+.22*Math.sin(time*9+i*1.7)+.1*Math.sin(time*17+i)),s*(.9+.12*Math.cos(time*6+i*2)));m.rotation.y=time*(i%2?.8:-.6)})}
+let vlT_=4,VLO=null;function vlTick(dt){{const n=NB.chief,on=n&&n.o.visible&&n.x!=null;if(on&&!VLO){VLO=new T.Group();for(let i=0;i<5;i++)VLO.add(kit(k=>k.as('e',e=>{const c=['#b9fff0','#d8f7a8','#ffe9a8','#bfe0ff','#e6ccff'][i];e.s(.05,c,0,0,0).s(.03,c,0,.065,0,[.6,1.5,.6])})));home.add(VLO)}if(VLO){VLO.visible=!!on;if(on)VLO.children.forEach((m,i)=>{const a=time*(.45+i*.06)+i*1.257,r=.85+.18*Math.sin(time*.7+i*2);m.position.set(n.o.position.x+Math.cos(a)*r,n.o.position.y+1.0+i*.24+.12*Math.sin(time*1.6+i*1.9),n.o.position.z+Math.sin(a)*r);m.scale.setScalar(.85+.25*Math.sin(time*3+i))})}}const w=ppl.me?.o.parent?ppl.me.o.getWorldPosition(NV3):null;if(!w)return;const d=vlNear(w);if(VLF){VLF.visible=d<70;if(d<70)VLF.children.forEach((m,i)=>{const s=m.userData.s;m.scale.set(s*(.9+.12*Math.sin(time*7+i*2)),s*(1+.22*Math.sin(time*9+i*1.7)+.1*Math.sin(time*17+i)),s*(.9+.12*Math.cos(time*6+i*2)));m.rotation.y=time*(i%2?.8:-.6)})}
  if(d<26&&!CIN&&!NT&&(vlT_-=dt)<0&&NB.smith&&npNow().h<18){vlT_=2.4+Math.random()*7;const q=Math.hypot(w.x-VLH.smith[0],w.z-VLH.smith[1]);if(q<24)sfx('hammer',.42*(1-q/26))}
  /* the first time I come near */
  if(!CIN&&!NT&&mode=='home'&&!vlMetT()&&(d<34||VLS&&Math.hypot(w.x-VLS.p[0],w.z-VLS.p[1])<5.5)&&okW()&&$('pane').hidden&&NLB.hidden&&!far&&!ins&&D.players[uid]&&ppl.me.r=='out'&&!HPF&&time>1.5&&!(Array.isArray(MY.pass)||MY.pass)&&!WL.some(q=>q.mad>0))vlCin()
@@ -5362,17 +5362,17 @@ const vlIA=(a,add)=>{if(a.r!='out'||!vlMetT()||!VLR)return;const w=a.o.getWorldP
 /* the second half, at the village, runs on its own clock that starts VLU seconds later */
 const VLU=6.6,VLQ=[
 [0,'shout'],
-[1.9,'녹시야','한 발만 더 오면, 다음 칼은 발등이다.'],
-[5.6,'','*나무 위에서 초록 망토가 뛰어내렸다.'],
-[8.6,'녹시야','이 숲길은 산 아래 사람은 몰라. 어떻게 찾았지?'],
+[1.9,'녹시','…거기 서.'],
+[5.6,'','*나무 위에서 초록 망토가 소리도 없이 뛰어내렸다.'],
+[8.6,'녹시','이 숲길. 어떻게 찾았어.'],
 [12.2,'{n}','바닷가 하숙집에 살아요. 숲길 따라 걷다 보니 여기까지 왔어요.'],
-[15.4,'녹시야','하숙집…? 흥. 거짓말하는 눈은 아니네.'],
-[18.6,'녹시야','따라와. 뒤처지면 두고 간다.'],
-[VLU+16.0,'까치','언니, 언니! 손님이야? 진짜 손님이야? 사과 먹을래?'],
-[VLU+19.8,'무쇠','으하하! 녹시야, 그 무서운 얼굴 좀 풀어라! 십 년 만에 온 손님이다!'],
-[VLU+23.9,'달래 할머니','흘흘. 어젯밤 카드에 발소리가 나오더니, 이 아이였구먼.'],
-[VLU+27.8,'백록 촌장','숲길이 보였다면, 산이 허락한 게다.'],
-[VLU+31.8,'백록 촌장','어서 오게. 여긴 사슴뿔 마을일세.'],
+[15.4,'녹시','하숙집…. 거짓말은 아니네.'],
+[18.6,'녹시','따라와.'],
+[VLU+16.0,'포포','녹시 언니! 손님이야? 진짜 손님? 사과 먹을래? 방금 땄어!'],
+[VLU+19.8,'바론','으하하! 십 년 만에 온 손님이다! 배고프지? 고기부터 구워 주마!'],
+[VLU+23.9,'모라','흐흐흐…. 이 카드가 나왔을 때부터 기다렸단다. 네가 올 줄 알고.'],
+[VLU+27.8,'오르칸','정령들이 먼저 길을 열어 줬군. 숲이 자네를 부른 걸세.'],
+[VLU+31.8,'오르칸','어서 오게. 여긴 사슴뿔 마을일세.'],
 [VLU+35.4,'title']];
 function vlCin(){if(CIN||!ppl.me?.o||!D.players[uid])return;$('pane').hidden||shut();if(MY.ride||MY.pass)getOff(1);const a=ppl.me;a.q=[];a.g=null;a.sit=null;clearTrail();a.r='out';hg.add(a.o);
  const P0=vlS(0,0),P1=vlP(-6.2,0,VLG),l=w2h(V(P0[0],0,P0[1])),h=npNow().h;a.x=l.x;a.z=l.z;document.body.classList.add('cin');CNB.hidden=false;CNB.querySelector('button').hidden=false;CNB.classList.add('vl');cnT.className='';
@@ -5413,20 +5413,20 @@ function vlCinTick(dt){const c=CIN,a=ppl.me;if(!a?.o)return;
  if(!CIN)return;if(c.sk>0){c.sk-=dt;eye.x+=Math.sin(t*90)*c.sk*.12;eye.y+=Math.cos(t*77)*c.sk*.12}{const g_=gh(eye.x,eye.z)+.35;if(eye.y<g_)eye.y=g_}
  a.o.visible=two||!(t>=1.9&&t<5.9)&&!(t>=15&&t<18.7);foc.copy(!two||t<35.2?V(P0[0],y0+1,P0[1]):V(VLC[0],gh(...VLC)+1,VLC[1]));c.f.copy(foc);fov(port?46:34);cam.position.copy(eye);cam.lookAt(to);cam.updateMatrixWorld()}
 function vlEnd(skip){const c=CIN;if(!c?.v)return;CNB.classList.add('blk');CIN=null;if(c.dg)free(c.dg);document.body.classList.remove('cin');cnSay('');cnT.className='';const a=ppl.me,P_=c.P1,l=w2h(V(P_[0],0,P_[1]));a.r='out';hg.add(a.o);a.x=l.x;a.z=l.z;a.q=[];a.o.visible=true;tiX=1e9;yaw=Math.atan2(-VLD[0],-VLD[1]);pit=.27;zoom=.8;foc.set(P_[0],gh(...P_)+1,P_[1]);wLast=null;exS(e=>{e.vl=1;e.z=[...new Set([...(Array.isArray(e.z)?e.z:[]),'vill'])]});const n=NB.nok;if(n){const q=vlP(-3.5,0,VLG);n.x=q[0];n.z=q[1]}VLHO=time+40;
- setTimeout(()=>{CNB.classList.remove('blk','vl');CNB.hidden=true;const go_=i=>{if(NB.nok&&NPC_.nok?.d<7){vlTalk('nok',['…촌장님이 그러라니까 봐준다. 나는 녹시야. 이 마을 사냥꾼이야.','맨손으로 산에 다녔어? 곰이 보면 웃겠다.','무기는 저 안쪽 대장간에서 팔아. 무쇠 아저씨한테 가 봐.']);return}if(i<30)setTimeout(()=>go_(i+1),120)};go_(0)},skip?450:80)}
+ setTimeout(()=>{CNB.classList.remove('blk','vl');CNB.hidden=true;const go_=i=>{if(NB.nok&&NPC_.nok?.d<7){vlTalk('nok',['…녹시. 사냥꾼.','맨손이네. 위험해.','대장간. 바론한테 가 봐.']);return}if(i<30)setTimeout(()=>go_(i+1),120)};go_(0)},skip?450:80)}
 let VLHO=0;
 /* ---- talk */
-const VLN={nok:['바람이 산 위에서 내려오는 날은 사냥감이 먼저 우리 냄새를 맡아.','이 뿔? 내가 처음 잡은 사슴이야. 아직도 고맙다고 인사해.','발소리가 커. 뒤꿈치부터 천천히 내려놔.','고기랑 가죽은 버리지 마. 산이 준 건 끝까지 써야지.','문 위에서 자면 별이 가까워. …졸다가 떨어진 적은 없어.'],
-chief:['저 돌기둥은 우리 마을보다 나이가 많다네.','내 머리의 뿔은 물려받은 걸세. 나까지 열두 명째지.','산 아래 하숙집 소식은 들었네. 다시 불이 켜졌다지?','종소리가 세 번 나면 밥때일세. 자네도 앉게나.','길은 찾는 사람한테만 보이는 법이지.'],
-smith:['으하하! 어서 와라! 쇠는 뜨거울 때, 손님은 왔을 때지!','망치 무게? 까치 두 명이랑 사과 한 바구니쯤 된다!','칼은 가볍게, 망치는 묵직하게! 네 손에 맞는 걸 골라!','녹시야 칼은 내가 만든 게 아니야. 그건 나도 못 만들어.','불 앞에 하루만 서 있어 봐라. 수염이 저절로 곱슬거려!'],
-seer:['흘흘. 발밑을 보렴. 오늘은 뭔가 주울 팔자야.','달이 둥글면 산짐승도 잠을 설친단다. 조심하렴.','이 카드는 해, 이건 달. 나머지는… 어라, 까치가 하나 가져갔구먼.','손을 줘 보렴. 음, 밥을 거르는 손금이야. 뭐라도 먹고 다녀라.','안경이 있어도 앞일은 흐릿해. 그래서 재밌는 거란다.'],
-kka:['이거 먹을래? 내가 제일 높은 가지에서 땄어!','새 뼈 모자 멋지지? 주운 거야. 진짜야, 주웠어!','녹시야 언니는 무서운 척만 해. 밤에 이불 덮어 줘.','나중에 나도 바다 보러 갈래! 하숙집에 재워 줄 거지?','무쇠 아저씨 어깨에 올라가면 온 마을이 다 보여!']},
+const VLN={nok:['…바람 바뀌었어. 사냥감이 우리 냄새 맡아.','발소리. 커.','고기랑 가죽, 버리지 마. 산이 준 거야.','…이 뿔? 처음 잡은 사슴. 매일 고맙다고 해.','포포가 준 사과. …맛있어. 비밀이야.','말하는 거, 귀찮아. 걷는 게 좋아.'],
+chief:['쉿. 정령이 지나가는군. …자네한테 관심이 많은 모양일세.','저 돌기둥은 부족보다 나이가 많네. 밤이면 정령들이 거기 앉아 쉬지.','이 방울은 정령을 부를 때 흔든다네. 밥때 부를 때도 흔들고.','산 아래 하숙집에 다시 불이 켜졌다지? 바람 정령이 일러 주더군.','내 머리의 뿔은 물려받은 걸세. 나까지 열두 번째 족장이지.','숲에서 길을 잃거든 가만히 귀를 기울이게. 누군가 알려 줄 걸세.'],
+smith:['으하하! 어서 와라! 쇠는 뜨거울 때, 손님은 왔을 때지!','밥은 먹었냐? 안 먹었으면 우리 집 가서 먹고 가! 두 그릇!','칼은 가볍게, 망치는 묵직하게! 네 손에 맞는 걸 골라라!','녹시 녀석, 말은 없어도 속은 깊어. 내 불씨 꺼질까 봐 밤에 장작 넣고 간다니까.','다치지 마라! 무기는 내가 고쳐도 사람은 못 고쳐!','포포 목말 태워 주다가 허리 나갈 뻔했다! 으하하!'],
+seer:['흐흐흐…. 네 등 뒤에 뭐가 있는지 알려 줄까? …농담이란다. 아마도.','카드 한 장 뽑아 보렴. 아니, 그건 말고. 그것도 말고.','별 카드가 나왔구나. 오늘 뭔가 반짝이는 걸 줍겠어. 아니면 밟거나.','내 나이? 카드한테 물어보렴. 걔도 모른다더구나.','네가 뭘 물어볼지 이미 알고 있었단다. …그래서, 뭘 물어보려고?','운명은 정해져 있단다. 바꾸는 값은 사과 세 개.'],
+kka:['과일 사세요! 숲에서 막 딴 거예요! …헤헤, 구경만 해도 돼!','이거 먹어 봐! 제일 높은 가지에서 땄어!','새 뼈 모자 멋지지? 주운 거야! 진짜야, 주웠어!','녹시 언니는 말은 없는데, 밤에 이불 덮어 줘. 비밀이래!','모라 할머니가 나 나중에 엄청 큰 가게 할 거래! 카드에 나왔대!','나중에 나도 바다 보러 갈래! 하숙집에 재워 줄 거지?']},
 VLV={nok:{b:480},chief:{b:170},smith:{b:140},seer:{b:310},kka:{b:680}};
 function vlTalk(id,L){const n=NB[id];if(!n||NT||!okW())return;const a=ppl.me;a.q=[];a.g=null;clearTrail();faceTo(a,n.o.getWorldPosition(V()));NT={n,id,q:[],ch:null,z:zoom,vl:1};zoom=Math.min(zoom,.66);document.body.classList.add('talking');NBX.hidden=false;sfx('page',.4);{let y=null;if(!L)y=npCam(n);if(y==null){const w=a.o.getWorldPosition(V()),h=n.u.H.getWorldPosition(V()),d=V(w.x-n.x,0,w.z-n.z).normalize(),s=V(d.z,0,-d.x),e=V(h.x,h.y+.14,h.z).addScaledVector(d,3.0).addScaledVector(s,.95);e.y=Math.max(e.y,gh(e.x,e.z)+.5);NT.cam=[e,V(h.x,h.y-.27,h.z)];NT.c0={p:cam.position.clone(),q:cam.quaternion.clone(),f:cam.fov,t:0};y=Math.atan2(e.x-h.x,e.z-h.z)}yaw=y}npSay(L||[vlLine(id)],vlMenu)}
 const vlLine=id=>{const L=VLN[id];let s=npPick(L);for(let i=0;i<4&&s==NT?.last;i++)s=npPick(L);if(NT)NT.last=s;return s};
 function vlMenu(id=NT?.id){if(!NT)return;const C_=[['💬 이야기하기',()=>npSay([vlLine(id)],vlMenu)]];
  if(id=='smith')C_.push(['⚔️ 무기 보기',()=>{npBye();wpnPane()},'hi']);
- if(id=='nok')C_.push(['🏹 사냥 가르쳐 줘',()=>npSay(['지금은 덫을 손보는 중이야. 준비되면 부를게.','그때까지 대장간에서 손에 맞는 무기를 골라 둬.'],vlMenu)]);
+ if(id=='nok')C_.push(['🏹 사냥 가르쳐 줘',()=>npSay(['…아직. 덫 손보는 중이야.','무기부터. 대장간 가 봐.'],vlMenu)]);
  C_.push(['👋 안녕',()=>npBye()]);npDraw(C_)}
 
 /* the red arrow follows the trails in the west instead of pointing straight through the mountain */
@@ -5525,7 +5525,7 @@ let PICK=null;const codeOf=u=>Object.keys(D.codes||{}).find(k=>D.codes[k]?.u==u&
 const whoCode=c=>{const m=D.codes?.[c]?.u;if(typeof m=='string'&&D.players[m])return m;if(D.players[c]&&!Object.values(D.codes||{}).some(x=>x?.u==c))return c;return null};
 const newCode=()=>{for(let i=0;i<500;i++){const c=String(1000+Math.random()*9000|0);if(!D.players[c])return c}return String(Date.now()%9000+1000)};
 /* a newer copy on the server shows a button that reloads past the cache */
-const VER='20261224095511';
+const VER='20261224095900';
 if(FB){let shown=0;const chkV=async()=>{if(shown||document.hidden)return;try{const t=await(await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\w+)'/);if(m&&m[1]!=VER){shown=1;const b=document.createElement('button');b.id='upd';b.textContent='새 버전이 나왔어요! 눌러서 업데이트';b.onclick=()=>location.replace(location.pathname+'?v='+Date.now());document.body.appendChild(b)}}catch{}};setInterval(chkV,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkV()});setTimeout(chkV,15000)}
 function welcome(){lockP=0;pane('하숙집에 온 걸 환영해요',`<p>처음이면 고유번호 4자리를 정하고, 캐릭터를 만들어 이사 와요.</p><button class="go" id="w-new">새로 이사 오기</button><b>계정이 있어요</b><form class="in" id="w-f"><input id="w-c" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="고유번호 4자리" aria-label="고유번호 4자리" autocomplete="off"><button class="go">들어가기</button></form>`);$('pc').hidden=true;lockP=1;go('gach');untag();
  $('w-new').onclick=pickCode;$('w-f').onsubmit=e=>{e.preventDefault();const c=$('w-c').value.trim();if(!/^\d{4}$/.test(c)){toast('숫자 4자리를 적어 주세요');return}const u=whoCode(c);if(!u){toast('그 번호의 캐릭터가 없어요. 다시 확인해 주세요');return}uid=u;keepCode(u);boss=D.rooms.r1?.own==u;liveOn();lockP=0;$('pc').hidden=false;shut();enterHouse();toast(`${S.pl[u].name} 님, 다시 왔군요!`)}}
