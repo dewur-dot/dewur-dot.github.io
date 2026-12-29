@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한 달 돈 계산기</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffe600">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#f3f3ef);--soft:light-dark(#5c5c58,#b0b0a9);--plane:light-dark(#ecece9,#2a2a28);--line:light-dark(#d8d8d4,#40403d);--yel:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-x:clip}
+.w{max-width:1160px;margin:auto;padding-inline:max(16px,4vw)}
+button,input,select{font:inherit;color:inherit;border-radius:0}button{cursor:pointer;min-height:44px;border:0;background:none;padding:0 12px}
+input:not([type=checkbox]),select{width:100%;height:46px;padding:0 10px;background:var(--bg);border:1px solid var(--line)}
+:focus-visible{outline:3px solid #2f6bff;outline-offset:1px}
+h1,h2,h3,p{margin:0}h2{font-size:22px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}#bar .w{display:flex;align-items:center;gap:8px;min-height:62px}
+#bar p{flex:1;font-size:14px;color:var(--soft);line-height:1.3}#bar button{flex:none;border:1px solid var(--soft)}#bar #save{background:var(--ink);color:var(--bg);font-weight:700;border-color:var(--ink);padding:0 18px}
+#sum{background:var(--yel);color:#111;padding-block:24px clamp(24px,4vw,40px)}
+h1{font-size:18px;font-weight:700;margin-bottom:20px}
+#left{font-size:clamp(38px,8vw,68px);font-weight:500;line-height:1.1;letter-spacing:-.02em;overflow-wrap:anywhere}
+#split{display:flex;height:16px;margin:20px 0 14px;background:#1111111f}#split i{background:#111;border-right:2px solid var(--yel)}
+#sum dl{display:flex;flex-wrap:wrap;gap:8px 32px;margin:0}#sum dt{font-size:14px}#sum dd{margin:0;font-size:19px;font-weight:700}
+#nokey{padding-block:48px}#nokey p{margin:10px 0 18px}#nokey button{background:var(--ink);color:var(--bg);font-weight:700;padding:0 20px}
+#note{padding-block:12px;background:var(--plane)}
+</style>
+<div id="bar"><div class="w"><p id="st" role="status">불러오는 중</p><button id="link">링크 복사</button><button id="save">저장하기</button></div></div>
+<section id="sum"><div class="w"><h1>한 달 돈 계산기</h1>
+<p id="ll">다 빼고 남는 돈</p><p id="left" aria-live="polite">0원</p>
+<div id="split" aria-hidden="true"></div><dl id="tot"></dl></div></section>
+<div id="note" role="status" hidden><div class="w"></div></div>
+<div id="nokey" class="w" hidden><h2>받은 링크로 열어 주세요</h2><p>이 표는 전용 링크가 있어야 열립니다. 처음 쓰는 거라면 새 표를 만들 수 있습니다.</p><button id="mk">새 표 만들기</button></div>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;padding-block:36px 100px;align-items:start}
+.g{margin-bottom:28px}.g header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:6px;border-bottom:1px solid var(--ink);margin-bottom:8px}
+.g h3{font-size:18px}.g header span{text-align:right}.g header small{color:var(--soft);font-size:14px;margin-right:8px}.g header b{white-space:nowrap}
+.r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,8.5em) 5.8em auto 44px;gap:6px;margin-bottom:6px}
+.r .a{text-align:right;font-weight:500}.r .ac{font-size:14px;background:var(--plane)}.r .x{font-size:22px;padding:0;color:var(--soft)}
+.det{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:6px;padding:10px;background:var(--plane)}
+.add{border:1px dashed var(--soft);width:100%}
+#days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:14px 0 28px}
+#days div{background:var(--bg);min-height:62px;padding:5px 4px;font-size:13px;line-height:1.35}
+#days .has{background:var(--plane)}#days span{color:var(--soft)}#days b{display:block;text-align:right;white-space:nowrap;letter-spacing:-.03em}#days .in{background:var(--yel);color:#111;padding:0 2px}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.head button{border:1px solid var(--soft)}
+.p{padding:12px 0;border-bottom:1px solid var(--line)}.p .top{display:grid;grid-template-columns:3.6em minmax(0,1fr) auto;gap:8px;align-items:baseline}
+.p .d{font-weight:700}.p .m{color:var(--soft);font-size:14px;overflow-wrap:anywhere;display:block}.p .top b{white-space:nowrap}
+.btns{display:flex;gap:6px;margin-top:8px}.btns button{flex:1;border:1px solid var(--soft);padding:0 6px;white-space:nowrap}.btns .ok{background:var(--ink);color:var(--bg);font-weight:700}
+.p.sent .top{opacity:.6;text-decoration:line-through}.p.sent .ok{background:none;color:inherit;font-weight:400}
+.empty{margin-top:10px;padding:20px;background:var(--plane);color:var(--soft)}
+#bk{margin-top:36px}#bk summary{cursor:pointer;padding:10px 0;color:var(--soft)}#bk textarea{width:100%;margin:8px 0;padding:10px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line)}#bk button{border:1px solid var(--soft)}
+#toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 32px);padding:4px 16px;min-height:52px;background:#111;color:#fff;border:1px solid #666}
+#toast button{color:var(--yel);font-weight:700;flex:none}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.r{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)}.r .n{grid-column:1}.r .a{grid-column:2/4}.r .x{grid-column:3}.det{grid-template-columns:1fr 1fr}.det .no{grid-column:1/-1}}
+</style>
+<main class="w"><div id="groups"></div>
+<div><h2>1일부터 31일까지</h2><div id="days"></div>
+<div class="head"><h2>날짜순으로 보내기</h2><button id="clr" hidden>체크 모두 풀기</button></div><div id="list"></div>
+<details id="bk"><summary>백업과 가져오기</summary><button id="exp">지금 표 백업 복사</button><textarea id="imp" rows="4" aria-label="백업 내용 붙여넣기" placeholder="백업한 내용을 여기에 붙여넣으세요"></textarea><button id="impb">가져오기</button></details></div></main>
+<datalist id="banks"></datalist>
+<div id="toast" role="status" hidden><span></span><button hidden>되돌리기</button></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="../hasuk/config.js"></script>
+<script>
+{
+let KEY='';const $=i=>document.getElementById(i),G=['수입','고정비','생활비','적금','여행비','기타'];
+const EX={수입:['월급'],고정비:['월세','통신비','보험료'],생활비:['식비','교통비'],적금:['적금'],여행비:['여행 모으기'],기타:['']};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),won=n=>(n<0?'−':'')+Math.abs(n).toLocaleString('ko-KR')+'원';
+const num=s=>+String(s).replace(/\D/g,'').slice(0,12),fmt=n=>n?n.toLocaleString('ko-KR'):'';
+const man=n=>n>=1e6?Math.round(n/1e4).toLocaleString('ko-KR')+'만':n>=1e4?+(n/1e4).toFixed(1)+'만':n.toLocaleString('ko-KR');
+const rows=new Map(),nodes=new Map(),dirty=new Map(),timers={},gone=new Set();let col=null,tm,seq=0;
+const newId=()=>'i'+Date.now().toString(36)+(seq++)+Math.random().toString(36).slice(2,7);
+$('banks').innerHTML='국민은행,신한은행,우리은행,하나은행,농협은행,기업은행,카카오뱅크,토스뱅크,케이뱅크,SC제일은행,부산은행,아이엠뱅크,경남은행,광주은행,전북은행,제주은행,수협은행,새마을금고,신협,우체국'.split(',').map(b=>`<option value="${b}">`).join('');
+function toast(t,undo){clearTimeout(tm);const x=$('toast'),b=x.lastElementChild;x.firstElementChild.textContent=t;b.hidden=!undo;b.onclick=()=>{x.hidden=true;undo()};x.hidden=false;tm=setTimeout(()=>x.hidden=true,undo?8000:2500)}
+function note(t){$('note').hidden=!t;$('note').firstElementChild.textContent=t||''}
+
+// 저장 상태 표시
+let saved=null,failed=false;
+function status(){$('st').textContent=!col?'저장 안 됨':failed?'저장 실패, 다시 눌러 주세요':dirty.size?'저장 중':saved?`모두 저장됨 ${saved.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'})}`:'모두 저장됨'}
+// 저장: 입력이 잠깐 멈추면 항목별로 하나씩
+let chain=Promise.resolve();
+const write=fn=>{const r=chain.then(fn);chain=r.catch(()=>{});return r.catch(e=>{note(e?.code==='quota_exceeded'?'저장 공간이 가득 차서 저장하지 못했습니다.':'방금 바꾼 내용을 저장하지 못했습니다. 다시 고치면 한 번 더 저장합니다.');throw e})};
+function flush(id){clearTimeout(timers[id]);if(!col)return;const n=dirty.get(id);if(n==null)return;
+  write(()=>{if(gone.has(id)||!rows.has(id))return;const {ex,open,...v}=rows.get(id);return col.doc(id).set({...v,v:2})}).then(()=>{if(dirty.get(id)===n)dirty.delete(id);failed=false;saved=new Date();note('');status()},()=>{failed=true;status()})}
+function touch(id,now){const r=rows.get(id);r.ex=false;dirty.set(id,(dirty.get(id)||0)+1);clearTimeout(timers[id]);if(now)flush(id);else timers[id]=setTimeout(()=>flush(id),600);totals();status()}
+function remove(id){const r=rows.get(id);rows.delete(id);gone.add(id);dirty.delete(id);clearTimeout(timers[id]);if(col&&!r.ex)write(()=>col.doc(id).delete()).catch(()=>{});draw();
+  if(r.n||r.a)toast('지웠습니다.',()=>{gone.delete(id);rows.set(id,r);draw();if(!r.ex)touch(id,true)})}
+const blank=(g,n='')=>({g,n,a:0,day:0,to:'',bank:'',acc:'',sent:false,t:Date.now()+seq++});
+
+$('groups').innerHTML=G.map((g,i)=>`<section class="g"><header><h3>${g}</h3><span><small id="h${i}"></small><b id="s${i}"></b></span></header><div id="g${i}"></div><button class="add" data-g="${g}">${g} 추가</button></section>`).join('');
+const opts='<option value="0">날짜</option>'+Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}일</option>`).join('');
+function make(id){const e=document.createElement('div');e.className='r';
+  e.innerHTML=`<input class="n" id="n-${id}" maxlength="40" autocomplete="off" aria-label="이름" placeholder="이름"><input class="a" id="a-${id}" inputmode="numeric" autocomplete="off" aria-label="금액(원)" placeholder="0원"><select class="day" id="d-${id}" aria-label="날짜">${opts}</select><button class="ac" id="b-${id}"></button><button class="x" aria-label="지우기">×</button>
+<div class="det" hidden><input class="to" id="t-${id}" maxlength="40" autocomplete="off" aria-label="받는 분" placeholder="받는 분"><input class="bank" id="k-${id}" list="banks" maxlength="20" autocomplete="off" aria-label="은행" placeholder="은행"><input class="acc no" id="c-${id}" inputmode="numeric" maxlength="30" autocomplete="off" aria-label="계좌번호" placeholder="계좌번호"></div>`;
+  const q=c=>e.querySelector('.'+c),R=()=>rows.get(id);
+  q('n').oninput=x=>{R().n=x.target.value;touch(id)};
+  q('a').oninput=x=>{const n=num(x.target.value);x.target.value=fmt(n);R().a=n;touch(id)};
+  q('day').onchange=x=>{R().day=+x.target.value;touch(id,true)};
+  for(const c of['to','bank','acc'])q(c).oninput=x=>{R()[c]=x.target.value;touch(id);fill(id)};
+  q('ac').onclick=()=>{R().open=!R().open;fill(id);if(R().open)q('to').focus()};
+  q('x').onclick=()=>remove(id);
+  return e}
+function fill(id){const r=rows.get(id),e=nodes.get(id),set=(c,v)=>{const x=e.querySelector('.'+c);if(x!==document.activeElement&&x.value!==String(v))x.value=v};
+  set('n',r.n);set('a',fmt(r.a));set('day',r.day);set('to',r.to);set('bank',r.bank);set('acc',r.acc);
+  const b=e.querySelector('.ac');b.hidden=r.g==='수입';b.textContent=r.acc?'계좌 있음':'계좌 적기';b.setAttribute('aria-expanded',!!r.open);e.querySelector('.det').hidden=!r.open}
+function draw(){
+  for(const [id,e] of nodes)if(!rows.has(id)){e.remove();nodes.delete(id)}
+  G.forEach((g,i)=>{const box=$('g'+i);[...rows].filter(([,r])=>r.g===g).sort((a,b)=>a[1].t-b[1].t).forEach(([id],k)=>{if(!nodes.has(id))nodes.set(id,make(id));const e=nodes.get(id);if(box.children[k]!==e)box.insertBefore(e,box.children[k]||null);fill(id)})});
+  totals()}
+function examples(){G.forEach(g=>{if(![...rows.values()].some(r=>r.g===g))EX[g].forEach(n=>rows.set(newId(),{...blank(g,n),ex:true}))})}
+
+function totals(){
+  const all=[...rows],S=g=>all.reduce((s,[,r])=>s+(r.g===g?r.a:0),0),t=G.map(S),inc=t[0],out=t.slice(1).reduce((a,b)=>a+b,0),left=inc-out;
+  $('ll').textContent=left<0?'이만큼 모자랍니다':'다 빼고 남는 돈';$('left').textContent=won(Math.abs(left));
+  const base=Math.max(inc,out,1);
+  $('split').innerHTML=t.slice(1).map(a=>a?`<i style="width:${a/base*100}%"></i>`:'').join('');
+  $('tot').innerHTML=G.map((g,i)=>i&&!t[i]?'':`<div><dt>${g}</dt><dd>${i?'−':''}${won(t[i])}</dd></div>`).join('');
+  G.forEach((g,i)=>{$('s'+i).textContent=won(t[i]);$('h'+i).textContent=!t[i]?'':g==='생활비'?`하루 약 ${won(Math.floor(t[i]/31))}`:g==='적금'||g==='여행비'?`1년이면 ${won(t[i]*12)}`:''});
+  const by=Array.from({length:32},()=>[0,0]);all.forEach(([,r])=>{if(r.day)by[r.day][r.g==='수입'?0:1]+=r.a});
+  $('days').innerHTML=by.slice(1).map(([a,b],i)=>`<div class="${a||b?'has':''}"><span>${i+1}</span>${a?`<b class="in">+${man(a)}</b>`:''}${b?`<b>−${man(b)}</b>`:''}</div>`).join('');
+  const L=all.filter(([,r])=>r.g!=='수입'&&r.a&&(r.day||r.acc)).sort((a,b)=>(a[1].day||99)-(b[1].day||99)||a[1].t-b[1].t),f=document.activeElement?.dataset?.f;
+  $('clr').hidden=!L.some(([,r])=>r.sent);
+  $('list').innerHTML=L.map(([id,r])=>`<div class="p${r.sent?' sent':''}" data-id="${esc(id)}"><div class="top"><span class="d">${r.day?r.day+'일':'아무 날'}</span><span>${esc(r.n||r.g)}<span class="m">${esc([r.to,r.bank,r.acc].filter(Boolean).join(' '))}</span></span><b>${won(r.a)}</b></div><div class="btns">${r.acc?`<button data-x="acc" data-f="c${esc(id)}">계좌 복사</button>`:''}<button data-x="a" data-f="a${esc(id)}">금액 복사</button><button class="ok" data-x="ok" data-f="o${esc(id)}">${r.sent?'체크 풀기':'보냈음'}</button></div></div>`).join('')||'<p class="empty">금액과 날짜를 적으면 보낼 순서대로 여기에 나옵니다.</p>';
+  if(f)[...$('list').querySelectorAll('[data-f]')].find(e=>e.dataset.f===f)?.focus({preventScroll:true})}
+
+$('save').onclick=async()=>{if(!col)return toast('지금은 저장할 수 없습니다.');document.activeElement?.blur();
+  for(const id of [...dirty.keys()])flush(id);const late=await Promise.race([chain.then(()=>new Promise(r=>setTimeout(r))),new Promise(r=>setTimeout(r,8000,1))]);
+  if(late)return toast('아직 저장하지 못했습니다. 인터넷에 연결되면 자동으로 저장됩니다.');
+  if(failed||dirty.size)toast('저장하지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요.');else{saved=new Date();status();toast('모두 저장했습니다.')}};
+$('link').onclick=async()=>{try{await navigator.clipboard.writeText(location.href.split('#')[0]+'#'+KEY);toast('링크를 복사했습니다. 이 링크가 열쇠이니 믿는 사람에게만 보내세요.')}catch{toast('복사하지 못했습니다.')}};
+$('groups').onclick=e=>{const g=e.target.dataset.g;if(!g)return;const id=newId();rows.set(id,{...blank(g),ex:true});draw();$('n-'+id).focus()};
+$('list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('.p').dataset.id,r=rows.get(id),x=b.dataset.x;
+  if(x==='ok'){r.sent=!r.sent;return touch(id,true)}
+  try{await navigator.clipboard.writeText(x==='a'?String(r.a):r.acc.replace(/\D/g,'')||r.acc);toast(x==='a'?'금액을 복사했습니다.':'계좌번호를 복사했습니다.')}catch{toast('복사하지 못했습니다.')}};
+$('clr').onclick=()=>{for(const [id,r] of rows)if(r.sent){r.sent=false;touch(id,true)}};
+
+// 예전 가계부에서 적은 내역도 이 틀로 읽기
+function read(v,t){if(v.v===2)return {...blank(G.includes(v.g)?v.g:'기타'),...v,g:G.includes(v.g)?v.g:'기타',a:+v.a||0,day:+v.day||0};
+  if(!v.k||!(v.a>0))return null;return {...blank(v.k==='in'?'수입':v.k==='send'?'고정비':'생활비'),n:String(v.m||v.to||v.c||''),a:+v.a,day:+String(v.d||'').slice(8)||0,to:v.to||'',bank:v.bank||'',acc:v.acc||'',sent:!!v.done,t:v.t||t}}
+// 암호화: 열쇠는 주소의 # 뒤에만 있고 서버로 보내지 않는다. DB에는 암호문만 저장된다.
+const te=new TextEncoder(),td=new TextDecoder(),b64=u=>btoa(String.fromCharCode(...u)),ub=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)),okId=id=>/^[\w-]{1,64}$/.test(id);
+const url64=u=>b64(u).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,''),okKey=k=>/^[\w-]{43}$/.test(k||'');
+async function vault(key){
+  const raw=await crypto.subtle.importKey('raw',te.encode(key),'HKDF',false,['deriveBits','deriveKey']),h=i=>({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(32),info:te.encode(i)});
+  const aes=await crypto.subtle.deriveKey(h('money-aes'),raw,{name:'AES-GCM',length:256},false,['encrypt','decrypt']),room=url64(new Uint8Array(await crypto.subtle.deriveBits(h('money-room'),raw,192)));
+  return {room,
+    async enc(id,v){const iv=crypto.getRandomValues(new Uint8Array(12)),c=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:te.encode(id)},aes,te.encode(JSON.stringify(v)));return b64(iv)+'.'+b64(new Uint8Array(c))},
+    async dec(id,x){try{const [i,c]=String(x).split('.');return JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(i),additionalData:te.encode(id)},aes,ub(c))))}catch{return null}}}}
+async function connect(){
+  let first=true,turn=0;const denied=e=>/permission/i.test((e?.code||'')+(e?.message||''));
+  const fail=t=>{clearTimeout(slow);if(first){first=false;examples();draw()}note(t);status()};
+  const slow=setTimeout(()=>note('아직 저장된 내용을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요. 연결되면 자동으로 나타납니다.'),10000);
+  try{
+    const v=await vault(KEY);firebase.initializeApp(window.FB_CONFIG);
+    const ref=firebase.database().ref('houses/money-'+v.room+'/items');
+    col={doc:id=>({set:async x=>ref.child(id).set(await v.enc(id,x)),delete:()=>ref.child(id).remove()})};
+    const seen=new Map();
+    ref.on('value',async s=>{const my=++turn,got=[];
+      for(const [id,x] of Object.entries(s.val()||{})){if(!okId(id))continue;let c=seen.get(id);if(c?.x!==x){c={x,v:await v.dec(id,x)};seen.set(id,c)}if(c.v)got.push([id,c.v])}
+      if(my!==turn)return;
+      const have=new Set();got.forEach(([id,x],i)=>{if(gone.has(id))return;const r=read(x,i);if(!r)return;have.add(id);if(!dirty.has(id))rows.set(id,{...r,open:rows.get(id)?.open})});
+      for(const [id,r] of rows)if(!have.has(id)&&!dirty.has(id)&&!r.ex)rows.delete(id);
+      if(first){first=false;examples()}
+      clearTimeout(slow);if(!failed)note('');draw();status()
+    },e=>{col=null;fail(denied(e)?'파이어베이스 규칙이 막고 있어 저장할 수 없습니다. 지금은 계산만 됩니다.':'저장 연결이 끊겼습니다. 페이지를 다시 열어 주세요.')});
+  }catch(e){col=null;fail('저장소에 연결하지 못했습니다. 지금은 계산만 되고 저장되지 않습니다.')}}
+$('exp').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify([...rows].filter(([,r])=>!r.ex).map(([id,{open,ex,...r}])=>({id,...r}))));toast('백업을 복사했습니다. 메모장 등에 붙여 두세요.')}catch{toast('복사하지 못했습니다.')}};
+$('impb').onclick=()=>{let l;try{l=JSON.parse($('imp').value)}catch{}
+  if(!Array.isArray(l))return toast('백업 내용이 올바르지 않습니다.');let n=0;
+  for(const [id,r] of rows)if(r.ex)rows.delete(id);
+  l.forEach((x,i)=>{const r=x&&read({...x,v:2},i);if(!r)return;const id=okId(x.id)?x.id:newId();gone.delete(id);for(const k of['n','to','bank','acc'])r[k]=String(r[k]??'');r.sent=!!r.sent;r.t=+r.t||Date.now()+i;delete r.id;rows.set(id,r);dirty.set(id,(dirty.get(id)||0)+1);flush(id);n++});
+  $('imp').value='';examples();draw();status();toast(n+'개를 가져왔습니다.')};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const id of [...dirty.keys()])flush(id)});
+function boot(){
+  const h=location.hash.slice(1);let k=okKey(h)?h:'';try{k=k||localStorage.getItem('money-key')||''}catch{}
+  if(!okKey(k)){document.querySelector('main').hidden=$('sum').hidden=$('bar').hidden=true;$('nokey').hidden=false;return}
+  KEY=k;try{localStorage.setItem('money-key',k)}catch{}
+  if(h!==k)history.replaceState(null,'','#'+k);
+  connect()}
+$('mk').onclick=()=>{location.hash=url64(crypto.getRandomValues(new Uint8Array(32)));location.reload()};
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(okKey(h)&&h!==KEY&&KEY)location.reload()});
+boot();
+}
+</script></body></html>
